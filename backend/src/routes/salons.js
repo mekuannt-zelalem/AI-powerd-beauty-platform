@@ -16,12 +16,13 @@ const listSchema = z.object({
   serviceType: z.enum(SERVICE_TYPES).optional(),
   area: z.string().trim().max(100).optional(),
   city: z.string().trim().max(100).optional(),
+  sort: z.enum(['name', 'rating']).optional(),
 });
 
 // Public salon directory: approved salons only (FR-21).
 router.get('/', validate(listSchema, 'query'), asyncHandler(async (req, res) => {
   const {
-    q, serviceType, area, city,
+    q, serviceType, area, city, sort,
   } = req.validatedQuery;
   const params = [];
   const where = ["s.status = 'approved'"];
@@ -45,7 +46,8 @@ router.get('/', validate(listSchema, 'query'), asyncHandler(async (req, res) => 
             (SELECT COUNT(*)::int FROM reviews r WHERE r.salon_id = s.id) AS review_count
        FROM salons s LEFT JOIN services sv ON sv.salon_id = s.id AND sv.is_active
       WHERE ${where.join(' AND ')}
-      GROUP BY s.id ORDER BY s.name`,
+      GROUP BY s.id
+      ORDER BY ${sort === 'rating' ? 'avg_rating DESC NULLS LAST, s.name' : 's.name'}`,
     params,
   );
   res.json({ salons: rows });

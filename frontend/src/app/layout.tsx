@@ -45,6 +45,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 <ul className="mt-2 space-y-1.5 text-sm text-stone-500">
                   <li><Link href="/privacy" className="hover:text-rose-600">Privacy notice</Link></li>
                   <li><Link href="/looks" className="hover:text-rose-600">My looks</Link></li>
+                  <li><Link href="/settings" className="hover:text-rose-600">Account settings</Link></li>
                   <li><Link href="/appointments" className="hover:text-rose-600">Appointments</Link></li>
                 </ul>
                 <p className="mt-4 text-xs text-stone-400">Camera images are processed on your device and never uploaded unless you choose to.</p>

@@ -6,6 +6,7 @@ const config = require('../config');
 const { query } = require('../db');
 const validate = require('../middleware/validate');
 const { signToken, requireAuth } = require('../middleware/auth');
+const { sendMail } = require('../services/mailer');
 const {
   asyncHandler, unauthorized, badRequest, conflict,
 } = require('../utils/errors');
@@ -59,6 +60,44 @@ router.post('/logout', (req, res) => res.json({ message: 'Logged out' }));
 
 router.get('/me', requireAuth, (req, res) => res.json({ user: req.user }));
 
+// Update own profile (name only for now).
+router.patch(
+  '/me',
+  requireAuth,
+  validate(z.object({ name: z.string().trim().min(2).max(120) })),
+  asyncHandler(async (req, res) => {
+    const { rows } = await query(
+      'UPDATE users SET name = $1 WHERE id = $2 RETURNING id, name, email, role, created_at',
+      [req.body.name, req.user.id],
+    );
+    res.json({ user: publicUser(rows[0]) });
+  }),
+);
+
+router.post(
+  '/change-password',
+  requireAuth,
+  validate(z.object({
+    currentPassword: z.string().min(1),
+    newPassword: z.string().min(8, 'Password must be at least 8 characters').max(128),
+  })),
+  asyncHandler(async (req, res) => {
+    const { rows } = await query('SELECT password_hash FROM users WHERE id = $1', [req.user.id]);
+    if (!rows[0] || !(await bcrypt.compare(req.body.currentPassword, rows[0].password_hash))) {
+      throw badRequest('Current password is incorrect');
+    }
+    const hash = await bcrypt.hash(req.body.newPassword, 10);
+    await query('UPDATE users SET password_hash = $1 WHERE id = $2', [hash, req.user.id]);
+    res.json({ message: 'Password updated.' });
+  }),
+);
+
+// Soft-delete: deactivates the account so history (looks, reviews) is preserved.
+router.delete('/me', requireAuth, asyncHandler(async (req, res) => {
+  await query('UPDATE users SET is_active = FALSE WHERE id = $1', [req.user.id]);
+  res.json({ message: 'Account deleted.' });
+}));
+
 router.post(
   '/forgot-password',
   validate(z.object({ email: z.string().trim().toLowerCase().email() })),
@@ -74,10 +113,15 @@ router.post(
         [hash, rows[0].id],
       );
       const link = `${config.frontendUrl}/reset-password?token=${token}`;
-      // No e-mail provider is configured for the demo; outside production the link is returned
-      // so the flow can be completed. In production, plug in an e-mail service here.
-      if (config.env !== 'production') response.resetLink = link;
-      else console.log(`Password reset requested for user ${rows[0].id}`);
+      const sent = await sendMail({
+        to: req.body.email,
+        subject: 'Reset your Beauty AR password',
+        text: `Reset your password using this link (valid for 1 hour):\n\n${link}\n\nIf you did not request this, ignore this e-mail.`,
+        html: `<p>Reset your <strong>Beauty AR</strong> password using the link below (valid for 1 hour):</p><p><a href="${link}">${link}</a></p><p>If you did not request this, ignore this e-mail.</p>`,
+      }).catch(() => false);
+      // When no SMTP provider is configured, fall back to returning the link outside production.
+      if (!sent && config.env !== 'production') response.resetLink = link;
+      if (!sent && config.env === 'production') console.log(`Password reset requested for user ${rows[0].id} (no SMTP configured)`);
     }
     res.json(response);
   }),

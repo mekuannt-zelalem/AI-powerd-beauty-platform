@@ -39,7 +39,7 @@ export default function Navbar() {
     { href: "/analysis", label: "My Analysis" },
     { href: "/catalog", label: "Catalog" },
     { href: "/salons", label: "Salons" },
-    ...(user ? [{ href: "/looks", label: "My Looks" }] : []),
+    ...(user ? [{ href: "/looks", label: "My Looks" }, { href: "/settings", label: "Settings" }] : []),
     ...(user?.role === "user" ? [{ href: "/appointments", label: "Appointments" }] : []),
     ...(user?.role === "salon_owner" ? [{ href: "/owner", label: "My Salon" }, { href: "/owner/appointments", label: "Requests" }] : []),
     ...(user?.role === "admin" ? [{ href: "/admin", label: "Admin" }] : []),

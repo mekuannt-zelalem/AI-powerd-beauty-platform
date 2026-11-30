@@ -17,6 +17,7 @@ function SalonDirectory() {
   const [q, setQ] = useState("");
   const [serviceType, setServiceType] = useState(params.get("serviceType") || "");
   const [area, setArea] = useState("");
+  const [sort, setSort] = useState<"name" | "rating">("name");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => { api<{ areas: string[] }>("/salons/areas").then((r) => setAreas(r.areas)).catch(() => undefined); }, []);
@@ -27,14 +28,15 @@ function SalonDirectory() {
       if (q) p.set("q", q);
       if (serviceType) p.set("serviceType", serviceType);
       if (area) p.set("area", area);
+      p.set("sort", sort);
       api<{ salons: Salon[] }>(`/salons?${p}`).then((r) => { setSalons(r.salons); setError(null); }).catch((e) => setError(errorMessage(e)));
     }, 250);
     return () => clearTimeout(t);
-  }, [q, serviceType, area]);
+  }, [q, serviceType, area, sort]);
 
   return (
     <>
-      <div className="mb-5 grid gap-3 sm:grid-cols-[1fr_180px_180px]">
+      <div className="mb-5 grid gap-3 sm:grid-cols-[1fr_160px_160px_160px]">
         <div className="relative">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-stone-400" />
           <input className="input pl-9" placeholder="Search salons or services" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search salons" />
@@ -46,6 +48,10 @@ function SalonDirectory() {
         <select className="input" value={area} onChange={(e) => setArea(e.target.value)} aria-label="Area">
           <option value="">All areas</option>
           {areas.map((a) => <option key={a} value={a}>{a}</option>)}
+        </select>
+        <select className="input" value={sort} onChange={(e) => setSort(e.target.value as "name" | "rating")} aria-label="Sort salons">
+          <option value="name">Name A–Z</option>
+          <option value="rating">Top rated</option>
         </select>
       </div>
       <Alert>{error}</Alert>

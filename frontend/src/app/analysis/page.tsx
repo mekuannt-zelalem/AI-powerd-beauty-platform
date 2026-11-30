@@ -8,10 +8,10 @@ import { api, errorMessage } from "@/lib/api";
 import { storage } from "@/lib/storage";
 import {
   FACE_SHAPES, SKIN_TONES, SKIN_TONE_LABELS, SKIN_TONE_SWATCH, SKIN_TYPES, SKIN_TYPE_LABELS, UNDERTONES, UNDERTONE_LABELS,
-  type FaceAnalysisResult, type FaceShape, type Recommendation, type Recommendations, type SkinTone, type SkinType, type Undertone,
+  type FaceAnalysisResult, type FaceShape, type Recommendation, type Recommendations, type Salon, type SkinTone, type SkinType, type Undertone,
 } from "@/lib/types";
 import { useAuth } from "@/components/AuthProvider";
-import { Alert, EmptyState, PageHero, PageLoader, Spinner, Swatch, titleCase } from "@/components/ui";
+import { Alert, EmptyState, PageHero, PageLoader, Spinner, Stars, Swatch, titleCase } from "@/components/ui";
 
 const SHAPE_TIPS: Record<FaceShape, string> = {
   oval: "Length about 1.5× the width with a softly rounded chin – most styles suit you.",
@@ -52,6 +52,58 @@ function RecList({ title, icon: Icon, items }: { title: string; icon: typeof Pal
         </ul>
       )}
     </div>
+  );
+}
+
+// Suggest top-rated salons offering the services implied by the recommendations.
+function SalonPicks({ recs }: { recs: Recommendations }) {
+  const [salons, setSalons] = useState<Salon[] | null>(null);
+
+  useEffect(() => {
+    const types = new Set<string>();
+    if (recs.hairstyles.length) types.add("hair");
+    if (recs.makeup.length) types.add("makeup");
+    if (recs.accessories.length) types.add("other");
+    if (!types.size) { setSalons([]); return; }
+    Promise.all(Array.from(types).slice(0, 2).map((t) =>
+      api<{ salons: Salon[] }>(`/salons?serviceType=${t}&sort=rating`)
+        .then((r) => r.salons)
+        .catch(() => [] as Salon[]),
+    ))
+      .then((lists) => {
+        const seen = new Set<number>();
+        const merged = lists.flat().filter((s) => (seen.has(s.id) ? false : (seen.add(s.id), true)));
+        merged.sort((a, b) => Number(b.avg_rating ?? -1) - Number(a.avg_rating ?? -1));
+        setSalons(merged.slice(0, 3));
+      });
+  }, [recs]);
+
+  if (!salons || salons.length === 0) return null;
+
+  return (
+    <section className="card-lift overflow-hidden">
+      <div className="border-b border-rose-100 bg-gradient-to-r from-rose-50 to-amber-50 px-5 py-4">
+        <h2 className="font-semibold text-stone-900">Book a professional for this look</h2>
+        <p className="text-sm text-stone-600">Top-rated salons that offer the services we recommended.</p>
+      </div>
+      <div className="grid gap-3 p-4 sm:grid-cols-3">
+        {salons.map((s) => (
+          <Link key={s.id} href={`/salons/${s.id}`} className="group rounded-xl border border-stone-200 p-4 transition hover:border-rose-300 hover:shadow-sm">
+            <div className="flex items-start justify-between gap-2">
+              <p className="font-medium group-hover:text-rose-700">{s.name}</p>
+              {s.avg_rating != null && (
+                <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-amber-600">
+                  <Stars rating={Number(s.avg_rating)} /> {Number(s.avg_rating).toFixed(1)}
+                </span>
+              )}
+            </div>
+            <p className="mt-1 text-xs text-stone-500">{[s.area, s.city].filter(Boolean).join(", ")}</p>
+            <p className="mt-2 text-xs text-stone-500">From <span className="font-semibold text-stone-700">{s.starting_price != null ? `${Number(s.starting_price).toLocaleString()} ETB` : "–"}</span></p>
+            <span className="btn-secondary mt-3 w-full py-1.5 text-xs">View & book</span>
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -262,6 +314,7 @@ function AnalysisContent() {
         </div>
       )}
       {!analysis && !editing && <EmptyState title="No analysis yet" />}
+      {recs && <SalonPicks recs={recs} />}
       {recs && (
         <p className="text-xs text-stone-500">
           Recommendations are advice based on rules prepared with beauty professionals – you are free to choose any style.
