@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+coverage/
+.env
+.env.local
+*.log
+backend/uploads/
+frontend/public/mediapipe/
+__pycache__/
+*.pyc
+.pytest_cache/
+ml/data/raw/
+ml/data/*.csv
+.DS_Store

@@ -1,0 +1,14 @@
+{
+  "root": true,
+  "extends": ["airbnb-base"],
+  "env": { "node": true, "jest": true },
+  "parserOptions": { "ecmaVersion": 2022 },
+  "rules": {
+    "no-console": "off",
+    "max-len": ["warn", { "code": 130, "ignoreStrings": true, "ignoreTemplateLiterals": true }],
+    "no-underscore-dangle": "off",
+    "global-require": "off",
+    "camelcase": "off",
+    "newline-per-chained-call": "off"
+  }
+}
