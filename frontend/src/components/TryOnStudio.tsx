@@ -13,11 +13,13 @@ import { getFaceLandmarker, webglAvailable } from "@/lib/ai/faceLandmarker";
 import { loadClassifier, type FaceShapeClassifier } from "@/lib/ai/classifier";
 import { FaceAnalyzer, ANALYSIS } from "@/lib/ai/analyzer";
 import { toPixels, type Point } from "@/lib/ai/features";
-import { drawMakeup } from "@/lib/ar/makeup";
+import { drawHairColor, drawMakeup } from "@/lib/ar/makeup";
 import type { AccessoryRenderer } from "@/lib/ar/accessories";
+import { LOOK_PRESETS, matchPreset, pickLook } from "@/lib/ar/lookPresets";
 import { storage } from "@/lib/storage";
 import {
-  CATEGORIES, CATEGORY_LABELS, SKIN_TONE_LABELS, type AppliedItem, type AppliedLook, type Category,
+  CATEGORIES, CATEGORY_LABELS, SKIN_TONE_LABELS, SKIN_TYPE_LABELS, UNDERTONE_LABELS,
+  type AppliedItem, type AppliedLook, type Category,
   type Collection, type FaceAnalysisResult, type Look, type Product,
 } from "@/lib/types";
 import { useAuth } from "./AuthProvider";
@@ -27,6 +29,19 @@ type Status = "idle" | "loading" | "running" | "denied" | "error";
 type Source = "camera" | "photo";
 
 const ANALYSIS_WIDTH = 320;
+
+const HAIR_COLORS = [
+  { name: "Natural black", hex: "#1A1414" },
+  { name: "Dark brown", hex: "#3B2A20" },
+  { name: "Chestnut", hex: "#6B4226" },
+  { name: "Auburn", hex: "#8B3A1E" },
+  { name: "Copper", hex: "#B5622F" },
+  { name: "Golden blonde", hex: "#D9A441" },
+  { name: "Platinum", hex: "#E8DCC8" },
+  { name: "Silver grey", hex: "#9AA0A6" },
+  { name: "Burgundy", hex: "#6E1423" },
+  { name: "Blue black", hex: "#1F2A44" },
+];
 
 function itemFromProduct(p: Product, intensity = 0.7): AppliedItem {
   return {
@@ -71,12 +86,18 @@ export default function TryOnStudio() {
   const [analysisHint, setAnalysisHint] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<FaceAnalysisResult | null>(null);
   const [snapshot, setSnapshot] = useState<string | null>(null);
+  const [compare, setCompare] = useState<{ before: string; after: string } | null>(null);
   const [saveOpen, setSaveOpen] = useState(false);
   const [aspect, setAspect] = useState(4 / 3);
+  const [magicText, setMagicText] = useState("");
+  const [magicMsg, setMagicMsg] = useState<string | null>(null);
+  const [hair, setHair] = useState<{ hex: string; name: string; intensity: number } | null>(null);
+  const hairRef = useRef(hair);
   const classifierRef = useRef<FaceShapeClassifier | null>(null);
 
   useEffect(() => { appliedRef.current = applied; }, [applied]);
   useEffect(() => { sourceRef.current = source; }, [source]);
+  useEffect(() => { hairRef.current = hair; }, [hair]);
 
   // ---------- catalog & initial look ----------
   useEffect(() => {
@@ -128,7 +149,10 @@ export default function TryOnStudio() {
     const ctx = canvas?.getContext("2d");
     if (ctx && canvas) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (pts) drawMakeup(ctx, pts, appliedRef.current, { quality: qualityRef.current });
+      if (pts) {
+        drawMakeup(ctx, pts, appliedRef.current, { quality: qualityRef.current });
+        if (hairRef.current) drawHairColor(ctx, pts, hairRef.current.hex, hairRef.current.intensity);
+      }
     }
     const acc = accessoryRef.current;
     if (acc) {
@@ -366,7 +390,24 @@ export default function TryOnStudio() {
 
   const setIntensity = (v: number) => setApplied((prev) => (prev[category] ? { ...prev, [category]: { ...prev[category]!, intensity: v } } : prev));
 
-  const capture = () => {
+  const applyPreset = (presetId: string) => {
+    const preset = LOOK_PRESETS.find((p) => p.id === presetId);
+    if (!preset || !products.length) return;
+    const look = pickLook(preset, products, { skinType: analysis?.skinType, undertone: analysis?.undertone });
+    if (!Object.keys(look).length) { setMagicMsg("No matching products in the catalog yet."); return; }
+    setApplied(look);
+    setCategory(Object.keys(look)[0] as Category);
+    setMagicMsg(null);
+  };
+
+  const applyMagicText = () => {
+    const preset = matchPreset(magicText);
+    if (!preset) { setMagicMsg("Try words like “date night”, “bold glam”, “office”, “beach glow” or “bridal”."); return; }
+    applyPreset(preset.id);
+    setMagicMsg(`Applied “${preset.name}” – tweak any shade below.`);
+  };
+
+  const composite = (withMakeup: boolean) => {
     const { w, h } = sizeRef.current;
     const out = document.createElement("canvas");
     out.width = w;
@@ -375,9 +416,15 @@ export default function TryOnStudio() {
     if (source === "camera") { ctx.translate(w, 0); ctx.scale(-1, 1); }
     const base = source === "camera" ? videoRef.current : photoCanvasRef.current;
     if (base) ctx.drawImage(base, 0, 0, w, h);
-    if (makeupCanvasRef.current) ctx.drawImage(makeupCanvasRef.current, 0, 0, w, h);
-    if (threeCanvasRef.current && accessoryRef.current) ctx.drawImage(threeCanvasRef.current, 0, 0, w, h);
-    setSnapshot(out.toDataURL("image/jpeg", 0.9));
+    if (withMakeup && makeupCanvasRef.current) ctx.drawImage(makeupCanvasRef.current, 0, 0, w, h);
+    if (withMakeup && threeCanvasRef.current && accessoryRef.current) ctx.drawImage(threeCanvasRef.current, 0, 0, w, h);
+    return out.toDataURL("image/jpeg", 0.9);
+  };
+
+  const capture = () => {
+    const after = composite(true);
+    setSnapshot(after);
+    setCompare({ before: composite(false), after });
   };
 
   const appliedItems = Object.values(applied).filter(Boolean) as AppliedItem[];
@@ -390,7 +437,7 @@ export default function TryOnStudio() {
       <div>
         <div
           ref={stageRef}
-          className="relative mx-auto w-full overflow-hidden rounded-2xl bg-stone-900 shadow-lg"
+          className="relative mx-auto w-full overflow-hidden rounded-2xl bg-mesh-dark shadow-lg"
           style={{ aspectRatio: String(aspect), width: `min(100%, calc(72vh * ${aspect}))` }}
         >
           <div className="absolute inset-0" style={{ transform: source === "camera" ? "scaleX(-1)" : undefined }}>
@@ -407,7 +454,7 @@ export default function TryOnStudio() {
               ) : (
                 <>
                   <ScanFace className="h-14 w-14 text-rose-300" />
-                  <p className="max-w-sm text-sm text-stone-200">See lipstick, blush, eyeshadow, brows, glasses and earrings on your own face in real time.</p>
+                  <p className="max-w-sm text-sm text-stone-200">See foundation, lipstick, gloss, blush, eyeshadow, mascara, highlighter, brows, glasses and earrings on your own face in real time.</p>
                   <div className="flex flex-wrap justify-center gap-2">
                     <button type="button" className="btn-primary" onClick={requestStart}><Camera className="h-4 w-4" /> Start camera</button>
                     <label className="btn-secondary cursor-pointer">
@@ -479,6 +526,30 @@ export default function TryOnStudio() {
 
       {/* Controls */}
       <aside className="card flex flex-col gap-4 p-4">
+        <div>
+          <p className="mb-1 flex items-center gap-1.5 text-sm font-medium"><Sparkles className="h-4 w-4 text-rose-600" /> Magic looks</p>
+          <p className="mb-2 text-xs text-stone-500">Describe the occasion or pick a mood – we assemble a full look for you.</p>
+          <div className="flex gap-2">
+            <input
+              className="input flex-1 py-1.5 text-sm"
+              placeholder="e.g. date night, office, beach…"
+              value={magicText}
+              onChange={(e) => setMagicText(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && applyMagicText()}
+              aria-label="Describe the look you want"
+            />
+            <button type="button" className="btn-secondary px-3 py-1.5 text-xs" onClick={applyMagicText}>Go</button>
+          </div>
+          {magicMsg && <p className="mt-1.5 text-xs text-stone-500">{magicMsg}</p>}
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {LOOK_PRESETS.map((p) => (
+              <button key={p.id} type="button" onClick={() => applyPreset(p.id)} title={p.description} className="chip bg-rose-50 text-rose-700 hover:bg-rose-100">
+                {p.name}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className="flex gap-1 overflow-x-auto pb-1" role="tablist" aria-label="Product categories">
           {CATEGORIES.map((c) => (
             <button
@@ -508,7 +579,8 @@ export default function TryOnStudio() {
                   onClick={() => select(p)}
                   className={clsx("flex items-center gap-3 rounded-xl border px-2.5 py-2 text-left text-sm transition", current?.productId === p.id ? "border-rose-500 bg-rose-50" : "border-stone-200 hover:bg-stone-50")}
                 >
-                  <Swatch hex={p.shade_hex} size={24} />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {p.image_url ? <img src={p.image_url} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" /> : <Swatch hex={p.shade_hex} size={24} />}
                   <span className="flex-1">
                     <span className="block font-medium">{p.shade_name || p.name}</span>
                     <span className="block text-xs text-stone-500">{p.name}{p.style ? ` · ${titleCase(p.style)}` : ""}{p.brand ? ` · ${p.brand}` : ""}</span>
@@ -527,6 +599,37 @@ export default function TryOnStudio() {
             <input id="intensity" type="range" min={0.1} max={1} step={0.05} value={current.intensity} onChange={(e) => setIntensity(Number(e.target.value))} className="w-full accent-rose-600" />
           </div>
         )}
+
+        <div>
+          <p className="mb-1 text-sm font-medium">Hair colour <span className="text-xs font-normal text-stone-400">(approximate preview)</span></p>
+          <div className="flex flex-wrap gap-1.5">
+            {HAIR_COLORS.map((c) => (
+              <button
+                key={c.hex}
+                type="button"
+                title={c.name}
+                aria-label={`Hair colour ${c.name}`}
+                aria-pressed={hair?.hex === c.hex}
+                onClick={() => setHair((prev) => (prev?.hex === c.hex ? null : { hex: c.hex, name: c.name, intensity: prev?.intensity ?? 0.7 }))}
+                className={clsx("h-8 w-8 rounded-full border-2 transition", hair?.hex === c.hex ? "scale-110 border-rose-600" : "border-stone-200 hover:border-stone-400")}
+                style={{ background: c.hex }}
+              />
+            ))}
+          </div>
+          {hair && (
+            <div className="mt-2">
+              <label htmlFor="hair-intensity" className="mb-1 flex justify-between text-xs font-medium">
+                <span>{hair.name}</span><span className="text-stone-500">{Math.round(hair.intensity * 100)}%</span>
+              </label>
+              <input
+                id="hair-intensity" type="range" min={0.1} max={1} step={0.05}
+                value={hair.intensity}
+                onChange={(e) => setHair({ ...hair, intensity: Number(e.target.value) })}
+                className="w-full accent-rose-600"
+              />
+            </div>
+          )}
+        </div>
 
         <div className="border-t border-stone-100 pt-3">
           <div className="mb-2 flex items-center justify-between">
@@ -571,8 +674,10 @@ export default function TryOnStudio() {
         onAccept={() => { storage.acceptPrivacy(); setShowPrivacy(false); startCamera(); }}
       />
 
-      <Modal open={!!snapshot} onClose={() => setSnapshot(null)} title="Snapshot" wide>
-        {snapshot && <img src={snapshot} alt="Captured look" className="w-full rounded-xl" />}
+      <Modal open={!!snapshot} onClose={() => { setSnapshot(null); setCompare(null); }} title="Snapshot" wide>
+        {compare ? (
+          <CompareSlider before={compare.before} after={compare.after} />
+        ) : snapshot && <img src={snapshot} alt="Captured look" className="w-full rounded-xl" />}
         <p className="mt-2 text-xs text-stone-500">This image stays on your device unless you download it or attach it when saving a look.</p>
         <div className="mt-3 flex gap-2">
           <a className="btn-primary" href={snapshot || "#"} download="beauty-ar-look.jpg"><Download className="h-4 w-4" /> Download</a>
@@ -589,6 +694,28 @@ export default function TryOnStudio() {
         analysis={analysis}
         snapshot={snapshot}
       />
+    </div>
+  );
+}
+
+function CompareSlider({ before, after }: { before: string; after: string }) {
+  const [pos, setPos] = useState(50);
+  return (
+    <div className="relative select-none overflow-hidden rounded-xl">
+      <img src={after} alt="With makeup" className="block w-full" draggable={false} />
+      <div className="absolute inset-0 overflow-hidden" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
+        <img src={before} alt="Original" className="block w-full" draggable={false} />
+      </div>
+      <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow" style={{ left: `${pos}%`, transform: "translateX(-50%)" }} />
+      <div className="pointer-events-none absolute top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-stone-700 shadow-lg" style={{ left: `${pos}%` }}>
+        <RotateCcw className="h-4 w-4" />
+      </div>
+      <input
+        type="range" min={0} max={100} value={pos} onChange={(e) => setPos(Number(e.target.value))}
+        className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0" aria-label="Compare before and after"
+      />
+      <span className="pointer-events-none absolute left-2 top-2 chip bg-black/50 text-white">Before</span>
+      <span className="pointer-events-none absolute right-2 top-2 chip bg-black/50 text-white">After</span>
     </div>
   );
 }
@@ -620,9 +747,14 @@ function AnalysisCard({ analysis, onConfirm }: { analysis: FaceAnalysisResult; o
             {analysis.confidence != null && <span className="ml-2 text-sm font-normal text-stone-500">{Math.round(analysis.confidence * 100)}% confidence</span>}
             <span className="mx-2 text-stone-300">·</span>
             {SKIN_TONE_LABELS[analysis.skinTone]} skin tone
+            {analysis.skinType && <span className="ml-2 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-normal text-rose-700">{SKIN_TYPE_LABELS[analysis.skinType]} skin</span>}
+            {analysis.undertone && <span className="ml-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-normal text-amber-700">{UNDERTONE_LABELS[analysis.undertone]} undertone</span>}
           </p>
         </div>
-        <Link href="/analysis" className="btn-primary"><Sparkles className="h-4 w-4" /> See recommendations</Link>
+        <div className="flex gap-2">
+          <Link href="/analysis" className="btn-primary"><Sparkles className="h-4 w-4" /> See recommendations</Link>
+          <Link href="/analysis?manual=1" className="btn-secondary">Correct</Link>
+        </div>
       </div>
       {analysis.needsConfirmation && analysis.top2 && (
         <div className="mt-3 rounded-lg bg-amber-50 p-3 text-sm">

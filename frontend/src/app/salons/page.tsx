@@ -7,7 +7,7 @@ import { MapPin, Search } from "lucide-react";
 import { api, errorMessage } from "@/lib/api";
 import { SERVICE_TYPES, type Salon } from "@/lib/types";
 import {
-  Alert, EmptyState, PageLoader, SalonImage, formatPrice, titleCase,
+  Alert, EmptyState, PageHero, PageLoader, SalonImage, Stars, formatPrice, titleCase,
 } from "@/components/ui";
 
 function SalonDirectory() {
@@ -56,6 +56,13 @@ function SalonDirectory() {
               <SalonImage url={s.cover_url} seed={s.name} label={s.name} className="h-36 w-full" />
               <div className="space-y-2 p-4">
                 <p className="font-semibold">{s.name}</p>
+                {s.avg_rating != null && (
+                  <p className="flex items-center gap-1.5 text-sm">
+                    <Stars rating={Number(s.avg_rating)} />
+                    <span className="font-medium text-stone-700">{Number(s.avg_rating).toFixed(1)}</span>
+                    <span className="text-stone-400">({s.review_count} review{s.review_count === 1 ? "" : "s"})</span>
+                  </p>
+                )}
                 <p className="flex items-center gap-1 text-sm text-stone-500"><MapPin className="h-3.5 w-3.5" /> {[s.area, s.city].filter(Boolean).join(", ")}</p>
                 <div className="flex flex-wrap gap-1">
                   {s.service_types?.map((t) => <span key={t} className="chip bg-rose-50 text-rose-700">{titleCase(t)}</span>)}
@@ -73,8 +80,12 @@ function SalonDirectory() {
 export default function SalonsPage() {
   return (
     <div className="page">
-      <h1 className="h1 mb-1">Salon Directory</h1>
-      <p className="mb-5 text-sm text-stone-600">Find salons near you, see their work and prices, and request an appointment.</p>
+      <PageHero
+        title="Salon Directory"
+        subtitle="Find salons near you, browse their work and team, see prices, and request an appointment."
+        image="/images/salon-interior-3.jpg"
+        imageAlt="Salon interior"
+      />
       <Suspense fallback={<PageLoader />}><SalonDirectory /></Suspense>
     </div>
   );

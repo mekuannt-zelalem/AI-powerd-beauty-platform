@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { Clock, Mail, MapPin, Phone, Star, Trash2 } from "lucide-react";
+import { clsx } from "clsx";
 import { api, errorMessage } from "@/lib/api";
-import type { Salon } from "@/lib/types";
+import type { Salon, User } from "@/lib/types";
 import { useAuth } from "@/components/AuthProvider";
 import {
-  Alert, PageLoader, SalonImage, Spinner, StatusBadge, formatPrice, titleCase,
+  Alert, PageLoader, SalonImage, Spinner, Stars, StatusBadge, formatPrice, titleCase,
 } from "@/components/ui";
 
 const todayStr = () => {
@@ -27,9 +28,12 @@ export default function SalonProfilePage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  useEffect(() => {
-    api<{ salon: Salon }>(`/salons/${id}`).then((r) => setSalon(r.salon)).catch((e) => setError(errorMessage(e)));
-  }, [id, user]);
+  const load = useCallback(
+    () => api<{ salon: Salon }>(`/salons/${id}`).then((r) => setSalon(r.salon)).catch((e) => setError(errorMessage(e))),
+    [id],
+  );
+
+  useEffect(() => { load(); }, [load, user]);
 
   const services = useMemo(() => (salon?.services || []).filter((s) => s.is_active), [salon]);
 
@@ -64,6 +68,13 @@ export default function SalonProfilePage() {
         <div className="flex flex-wrap items-start justify-between gap-4 p-5">
           <div>
             <h1 className="h1">{salon.name}</h1>
+            {salon.avg_rating != null && (
+              <p className="mt-1 flex items-center gap-2 text-sm">
+                <Stars rating={Number(salon.avg_rating)} />
+                <span className="font-semibold">{Number(salon.avg_rating).toFixed(1)}</span>
+                <span className="text-stone-500">· {salon.review_count} review{salon.review_count === 1 ? "" : "s"}</span>
+              </p>
+            )}
             {salon.status !== "approved" && <div className="mt-1"><StatusBadge status={salon.status} /></div>}
             <p className="mt-2 max-w-2xl text-stone-600">{salon.description}</p>
           </div>
@@ -94,6 +105,28 @@ export default function SalonProfilePage() {
               </ul>
             )}
           </section>
+          {(salon.staff || []).length > 0 && (
+            <section className="card p-5">
+              <h2 className="mb-3 text-lg font-semibold">Meet the team</h2>
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {salon.staff!.filter((s) => s.is_active).map((s) => (
+                  <li key={s.id} className="flex items-start gap-3 rounded-xl border border-stone-200 p-3">
+                    {s.photo_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={s.photo_url} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />
+                    ) : (
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-rose-100 text-lg font-semibold text-rose-700">{s.name.charAt(0)}</span>
+                    )}
+                    <div className="min-w-0">
+                      <p className="font-medium">{s.name}{s.title && <span className="ml-1 text-xs font-normal text-stone-500">· {s.title}</span>}</p>
+                      {s.specialties?.length > 0 && <p className="text-xs text-stone-500">{s.specialties.join(", ")}</p>}
+                      {s.bio && <p className="mt-0.5 text-xs text-stone-500">{s.bio}</p>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <section className="card p-5">
             <h2 className="mb-3 text-lg font-semibold">Portfolio</h2>
             {(salon.portfolio || []).length === 0 ? <p className="text-sm text-stone-500">No portfolio photos yet.</p> : (
@@ -106,6 +139,10 @@ export default function SalonProfilePage() {
                 ))}
               </div>
             )}
+          </section>
+          <section className="card p-5">
+            <h2 className="mb-3 text-lg font-semibold">Reviews</h2>
+            <Reviews salon={salon} user={user} onChanged={load} />
           </section>
         </div>
 
@@ -151,6 +188,98 @@ export default function SalonProfilePage() {
           )}
         </aside>
       </div>
+    </div>
+  );
+}
+
+function Reviews({ salon, user, onChanged }: { salon: Salon; user: User | null; onChanged: () => void }) {
+  const [rating, setRating] = useState(0);
+  const [comment, setComment] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const reviews = salon.reviews || [];
+  const mine = reviews.find((r) => r.is_mine);
+  const isOwner = !!user && user.id === salon.owner_id;
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setNotice(null);
+    if (!rating) { setError("Choose a star rating."); return; }
+    setBusy(true);
+    try {
+      await api(`/salons/${salon.id}/reviews`, { method: "POST", body: { rating, comment: comment || undefined } });
+      setNotice(mine ? "Your review was updated." : "Thanks! Your review was posted.");
+      setRating(0);
+      setComment("");
+      onChanged();
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async () => {
+    setError(null);
+    setBusy(true);
+    try {
+      await api(`/salons/${salon.id}/reviews/mine`, { method: "DELETE" });
+      setNotice("Your review was removed.");
+      onChanged();
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      {reviews.length === 0 ? (
+        <p className="text-sm text-stone-500">No reviews yet. Be the first to share your experience.</p>
+      ) : (
+        <ul className="space-y-3">
+          {reviews.map((r) => (
+            <li key={r.id} className="border-b border-stone-100 pb-3 last:border-0 last:pb-0">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-medium">{r.user_name}{r.is_mine && <span className="ml-1 text-xs text-stone-400">(you)</span>}</p>
+                <Stars rating={r.rating} />
+              </div>
+              {r.comment && <p className="mt-1 text-sm text-stone-600">{r.comment}</p>}
+              <p className="mt-1 text-xs text-stone-400">{new Date(r.created_at).toLocaleDateString()}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {isOwner ? null : !user ? (
+        <p className="text-sm text-stone-600">
+          <Link href={`/login?next=/salons/${salon.id}`} className="text-rose-700 underline">Log in</Link> to write a review.
+        </p>
+      ) : (
+        <form onSubmit={submit} className="space-y-2 rounded-xl bg-stone-50 p-3">
+          <p className="text-sm font-medium">{mine ? "Update your review" : "Write a review"}</p>
+          <div className="flex gap-1" role="radiogroup" aria-label="Rating">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button key={n} type="button" onClick={() => setRating(n)} aria-label={`${n} star${n > 1 ? "s" : ""}`} aria-pressed={rating === n}>
+                <Star className={clsx("h-6 w-6", n <= rating ? "text-amber-400" : "text-stone-300")} fill="currentColor" />
+              </button>
+            ))}
+          </div>
+          <textarea className="input" rows={2} maxLength={1000} placeholder="How was your experience? (optional)" value={comment} onChange={(e) => setComment(e.target.value)} />
+          <div className="flex items-center gap-2">
+            <button type="submit" className="btn-primary" disabled={busy}>{busy && <Spinner className="h-4 w-4" />} {mine ? "Update review" : "Post review"}</button>
+            {mine && (
+              <button type="button" className="btn-secondary" onClick={remove} disabled={busy}><Trash2 className="h-4 w-4" /> Delete</button>
+            )}
+          </div>
+        </form>
+      )}
+      <Alert>{error}</Alert>
+      {notice && <Alert kind="success">{notice}</Alert>}
     </div>
   );
 }

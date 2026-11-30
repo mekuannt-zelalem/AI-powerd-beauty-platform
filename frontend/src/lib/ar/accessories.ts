@@ -189,6 +189,13 @@ export class AccessoryRenderer {
 
   private earringKey = "";
 
+  // Smoothed head rotation – raw per-frame matrices jitter when the head moves.
+  private smoothQ = new THREE.Quaternion();
+
+  private smoothInit = false;
+
+  private static readonly SMOOTH = 0.35;
+
   constructor(private canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
     this.renderer.setClearColor(0x000000, 0);
@@ -251,21 +258,26 @@ export class AccessoryRenderer {
       const scl = new THREE.Vector3();
       m.decompose(pos, rot, scl);
     }
+    const smooth = this.smoothInit
+      ? this.smoothQ.clone().slerp(rot, AccessoryRenderer.SMOOTH)
+      : rot.clone();
+    this.smoothQ.copy(smooth);
+    this.smoothInit = true;
 
     if (this.glasses) {
       const anchor = world(pts[168]);
       this.head.position.copy(anchor);
-      this.head.quaternion.copy(rot);
+      this.head.quaternion.copy(smooth);
       this.head.scale.setScalar(faceW);
       this.head.translateZ(0.05 * faceW);
       this.renderer.render(this.glassesScene, this.camera);
     }
 
     if (this.earrings.length) {
-      const yaw = new THREE.Euler().setFromQuaternion(rot, "YXZ").y;
+      const yaw = new THREE.Euler().setFromQuaternion(smooth, "YXZ").y;
       [[132, -1], [361, 1]].forEach(([idx, side], i) => {
         const e = this.earrings[i];
-        const offset = new THREE.Vector3(side * 0.035, -0.035, -0.05).applyQuaternion(rot).multiplyScalar(faceW);
+        const offset = new THREE.Vector3(side * 0.035, -0.035, -0.05).applyQuaternion(smooth).multiplyScalar(faceW);
         e.position.copy(world(pts[idx])).add(offset);
         e.scale.setScalar(faceW);
         e.rotation.set(0, yaw, 0);

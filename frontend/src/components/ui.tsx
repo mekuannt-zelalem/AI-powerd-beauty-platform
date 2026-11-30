@@ -1,7 +1,7 @@
 "use client";
 
 import { clsx } from "clsx";
-import { Loader2, X } from "lucide-react";
+import { Loader2, Star, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
 import { useAuth } from "./AuthProvider";
@@ -15,6 +15,38 @@ export function PageLoader() {
   return (
     <div className="flex min-h-[40vh] items-center justify-center text-rose-600">
       <Spinner className="h-8 w-8" />
+    </div>
+  );
+}
+
+export function PageHero({ title, subtitle, image, imageAlt = "", children }: {
+  title: string;
+  subtitle?: string;
+  image?: string;
+  imageAlt?: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="fade-up relative mb-6 overflow-hidden rounded-3xl bg-mesh p-6 sm:p-8">
+      <div className="flex flex-wrap items-center justify-between gap-6">
+        <div className="max-w-xl">
+          <h1 className="h1">{title}</h1>
+          {subtitle && <p className="mt-2 text-sm text-stone-600 sm:text-base">{subtitle}</p>}
+          {children && <div className="mt-4">{children}</div>}
+        </div>
+        {image && (
+          <div className="relative hidden shrink-0 sm:block">
+            <div className="animate-float-slow h-36 w-52 overflow-hidden rounded-3xl shadow-xl shadow-rose-900/10 ring-4 ring-white/70 sm:h-44 sm:w-64">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={image} alt={imageAlt} className="h-full w-full object-cover" />
+            </div>
+            <div className="absolute -bottom-4 -left-5 h-20 w-20 rounded-2xl bg-white/70 shadow-lg backdrop-blur-sm" aria-hidden />
+            <div className="absolute -right-3 -top-3 flex h-12 w-12 items-center justify-center rounded-full bg-amber-400/90 text-white shadow-lg" aria-hidden>
+              <Star className="h-5 w-5" fill="currentColor" />
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -90,6 +122,22 @@ export function Swatch({ hex, size = 28, selected, label, onClick }: {
       className={cls}
       style={{ background: hex, width: size, height: size }}
     />
+  );
+}
+
+/** Five-star rating with fractional fill (e.g. 4.5). */
+export function Stars({ rating, className }: { rating: number; className?: string }) {
+  return (
+    <span className={clsx("inline-flex items-center", className)} role="img" aria-label={`Rated ${rating} out of 5`}>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <span key={i} className="relative inline-block">
+          <Star className="h-3.5 w-3.5 text-stone-300" fill="currentColor" strokeWidth={0} />
+          <span className="absolute inset-0 overflow-hidden" style={{ width: `${Math.min(Math.max(rating - i, 0), 1) * 100}%` }}>
+            <Star className="h-3.5 w-3.5 text-amber-400" fill="currentColor" strokeWidth={0} />
+          </span>
+        </span>
+      ))}
+    </span>
   );
 }
 

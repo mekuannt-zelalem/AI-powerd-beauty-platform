@@ -33,7 +33,7 @@ function LoginForm() {
   };
 
   return (
-    <form onSubmit={submit} className="card space-y-4 p-6">
+    <form onSubmit={submit} className="space-y-4">
       <div>
         <label htmlFor="email" className="label">E-mail</label>
         <input id="email" type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
@@ -54,12 +54,21 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="page max-w-md">
-      <h1 className="h1 mb-5 text-center">Welcome back</h1>
-      <Suspense><LoginForm /></Suspense>
-      <div className="mt-4 rounded-xl border border-dashed border-stone-300 p-3 text-xs text-stone-500">
-        <p className="font-medium text-stone-600">Demo accounts (password: Password123!)</p>
-        <p>user@beautyar.et · owner@beautyar.et · admin@beautyar.et</p>
+    <div className="page max-w-4xl">
+      <div className="fade-up grid overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm sm:grid-cols-[1fr_400px]">
+        <div className="p-6 sm:p-8">
+          <h1 className="h1 mb-5">Welcome back</h1>
+          <Suspense><LoginForm /></Suspense>
+        </div>
+        <div className="relative hidden sm:block">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/portrait4.jpg" alt="Beauty portrait" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-stone-900/85 via-stone-900/20 to-transparent" />
+          <div className="absolute bottom-5 left-5 right-5 text-white">
+            <p className="text-lg font-semibold">Your digital beauty mirror</p>
+            <p className="mt-1 text-sm text-white/80">Try on makeup live, get shade matches and book trusted salons.</p>
+          </div>
+        </div>
       </div>
     </div>
   );

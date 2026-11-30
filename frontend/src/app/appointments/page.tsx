@@ -5,7 +5,7 @@ import Link from "next/link";
 import { api, errorMessage } from "@/lib/api";
 import type { Appointment } from "@/lib/types";
 import {
-  Alert, EmptyState, PageLoader, RequireAuth, StatusBadge, formatPrice,
+  Alert, EmptyState, PageHero, PageLoader, RequireAuth, StatusBadge, formatPrice,
 } from "@/components/ui";
 
 function MyAppointments() {
@@ -27,8 +27,12 @@ function MyAppointments() {
 
   return (
     <div className="page max-w-3xl">
-      <h1 className="h1 mb-1">My Appointments</h1>
-      <p className="mb-5 text-sm text-stone-600">Track the status of your salon requests.</p>
+      <PageHero
+        title="My Appointments"
+        subtitle="Track the status of your salon requests — confirmations, reschedules and cancellations."
+        image="/images/salon.jpg"
+        imageAlt="Salon workspace"
+      />
       <Alert>{error}</Alert>
       {!items ? <PageLoader /> : items.length === 0 ? (
         <EmptyState title="No appointment requests yet"><Link href="/salons" className="btn-primary mt-3">Browse salons</Link></EmptyState>

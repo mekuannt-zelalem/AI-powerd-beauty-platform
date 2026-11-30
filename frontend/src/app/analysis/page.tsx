@@ -7,11 +7,11 @@ import { Glasses, Palette, Save, Scissors, ScanFace, Sparkles } from "lucide-rea
 import { api, errorMessage } from "@/lib/api";
 import { storage } from "@/lib/storage";
 import {
-  FACE_SHAPES, SKIN_TONES, SKIN_TONE_LABELS, SKIN_TONE_SWATCH,
-  type FaceAnalysisResult, type FaceShape, type Recommendation, type Recommendations, type SkinTone,
+  FACE_SHAPES, SKIN_TONES, SKIN_TONE_LABELS, SKIN_TONE_SWATCH, SKIN_TYPES, SKIN_TYPE_LABELS, UNDERTONES, UNDERTONE_LABELS,
+  type FaceAnalysisResult, type FaceShape, type Recommendation, type Recommendations, type SkinTone, type SkinType, type Undertone,
 } from "@/lib/types";
 import { useAuth } from "@/components/AuthProvider";
-import { Alert, EmptyState, PageLoader, Spinner, Swatch, titleCase } from "@/components/ui";
+import { Alert, EmptyState, PageHero, PageLoader, Spinner, Swatch, titleCase } from "@/components/ui";
 
 const SHAPE_TIPS: Record<FaceShape, string> = {
   oval: "Length about 1.5× the width with a softly rounded chin – most styles suit you.",
@@ -20,6 +20,14 @@ const SHAPE_TIPS: Record<FaceShape, string> = {
   heart: "Wider forehead narrowing to a slim chin – add width near the jaw.",
   oblong: "Face clearly longer than wide – add width and break up length.",
 };
+
+function whyText(r: Recommendation): string {
+  const parts: string[] = [];
+  if (r.matchedOn.skinTone) parts.push(`${SKIN_TONE_LABELS[r.matchedOn.skinTone].toLowerCase()} skin tone`);
+  if (r.matchedOn.faceShape) parts.push(`${r.matchedOn.faceShape} face shape`);
+  const base = parts.length ? `Matches your ${parts.join(" and ")}` : "Recommended for you";
+  return r.reason ? `${base} – ${r.reason}` : `${base}.`;
+}
 
 function RecList({ title, icon: Icon, items }: { title: string; icon: typeof Palette; items: Recommendation[] }) {
   return (
@@ -35,10 +43,10 @@ function RecList({ title, icon: Icon, items }: { title: string; icon: typeof Pal
                   {r.value}
                   {r.category && r.category !== "hairstyle" && <span className="ml-1 text-xs font-normal capitalize text-stone-500">· {r.category}</span>}
                 </p>
-                {r.reason && <p className="text-xs text-stone-500">{r.reason}</p>}
                 {r.product && <p className="text-xs text-stone-500">{r.product.name} – {r.product.shadeName}{r.product.style ? ` (${titleCase(r.product.style)})` : ""}</p>}
+                <p className="mt-0.5 text-xs text-stone-400"><span className="font-medium text-stone-500">Why:</span> {whyText(r)}</p>
               </div>
-              {r.product && <Link href={`/try-on?products=${r.product.id}`} className="btn-secondary px-3 py-1 text-xs">Try on</Link>}
+              {r.product && <Link href={`/try-on?products=${r.product.id}`} className="btn-secondary shrink-0 px-3 py-1 text-xs">Try on</Link>}
             </li>
           ))}
         </ul>
@@ -59,11 +67,16 @@ function AnalysisContent() {
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [manualShape, setManualShape] = useState<FaceShape>("oval");
   const [manualTone, setManualTone] = useState<SkinTone>("brown");
+  const [manualSkinType, setManualSkinType] = useState<SkinType | null>(null);
+  const [manualUndertone, setManualUndertone] = useState<Undertone | null>(null);
 
   useEffect(() => {
     const a = storage.getAnalysis();
     setAnalysis(a);
-    if (a) { setManualShape(a.faceShape); setManualTone(a.skinTone); }
+    if (a) {
+      setManualShape(a.faceShape); setManualTone(a.skinTone);
+      setManualSkinType(a.skinType ?? null); setManualUndertone(a.undertone ?? null);
+    }
     if (!a || params.get("manual")) setEditing(true);
     setLoaded(true);
   }, [params]);
@@ -74,11 +87,16 @@ function AnalysisContent() {
       .then(({ analysis: a }) => {
         if (!a) return;
         const restored: FaceAnalysisResult = {
-          faceShape: a.face_shape, skinTone: a.skin_tone, confidence: a.confidence, ita: a.ita, isManual: a.is_manual,
+          faceShape: a.face_shape, skinTone: a.skin_tone,
+          skinType: (a as { skin_type?: SkinType | null }).skin_type ?? null,
+          undertone: (a as { undertone?: Undertone | null }).undertone ?? null,
+          confidence: a.confidence, ita: a.ita, isManual: a.is_manual,
         };
         setAnalysis(restored);
         setManualShape(restored.faceShape);
         setManualTone(restored.skinTone);
+        setManualSkinType(restored.skinType ?? null);
+        setManualUndertone(restored.undertone ?? null);
         setEditing(false);
       })
       .catch(() => undefined);
@@ -103,6 +121,8 @@ function AnalysisContent() {
       ...(analysis || { confidence: null, ita: null }),
       faceShape: manualShape,
       skinTone: manualTone,
+      skinType: manualSkinType,
+      undertone: manualUndertone,
       isManual: true,
       needsConfirmation: false,
       confidence: analysis && analysis.faceShape === manualShape ? analysis.confidence : null,
@@ -121,6 +141,8 @@ function AnalysisContent() {
         body: {
           faceShape: analysis.faceShape,
           skinTone: analysis.skinTone,
+          skinType: analysis.skinType ?? null,
+          undertone: analysis.undertone ?? null,
           confidence: analysis.confidence,
           ita: analysis.ita != null ? Number(analysis.ita.toFixed(2)) : null,
           isManual: analysis.isManual,
@@ -149,9 +171,11 @@ function AnalysisContent() {
               {analysis.faceShape} face
               {analysis.confidence != null && <span className="ml-2 text-sm font-normal text-stone-500">{Math.round(analysis.confidence * 100)}% confidence</span>}
             </p>
-            <p className="flex items-center gap-2 text-stone-600">
+            <p className="flex flex-wrap items-center gap-2 text-stone-600">
               <span className="inline-block h-4 w-4 rounded-full border" style={{ background: SKIN_TONE_SWATCH[analysis.skinTone] }} />
               {SKIN_TONE_LABELS[analysis.skinTone]} skin tone
+              {analysis.skinType && <span className="chip bg-rose-50 text-rose-700">{SKIN_TYPE_LABELS[analysis.skinType]} skin</span>}
+              {analysis.undertone && <span className="chip bg-amber-50 text-amber-700">{UNDERTONE_LABELS[analysis.undertone]} undertone</span>}
               {analysis.ita != null && <span className="text-xs text-stone-400">(ITA {analysis.ita.toFixed(1)}°)</span>}
               {analysis.isManual && <span className="chip bg-stone-100 text-stone-600">manually set</span>}
             </p>
@@ -194,6 +218,28 @@ function AnalysisContent() {
               ))}
             </div>
           </fieldset>
+          <fieldset>
+            <legend className="label">Skin type <span className="font-normal text-stone-400">(optional)</span></legend>
+            <div className="flex flex-wrap gap-2">
+              {SKIN_TYPES.map((t) => (
+                <button type="button" key={t} onClick={() => setManualSkinType(manualSkinType === t ? null : t)} aria-pressed={manualSkinType === t} className={manualSkinType === t ? "btn-primary" : "btn-secondary"}>
+                  {SKIN_TYPE_LABELS[t]}
+                </button>
+              ))}
+            </div>
+            <p className="mt-1 text-xs text-stone-500">How does your skin usually feel? Dry, oily, normal or combination (T-zone shiny, cheeks dry).</p>
+          </fieldset>
+          <fieldset>
+            <legend className="label">Undertone <span className="font-normal text-stone-400">(optional)</span></legend>
+            <div className="flex flex-wrap gap-2">
+              {UNDERTONES.map((t) => (
+                <button type="button" key={t} onClick={() => setManualUndertone(manualUndertone === t ? null : t)} aria-pressed={manualUndertone === t} className={manualUndertone === t ? "btn-primary" : "btn-secondary"}>
+                  {UNDERTONE_LABELS[t]}
+                </button>
+              ))}
+            </div>
+            <p className="mt-1 text-xs text-stone-500">Warm = gold/peachy veins & jewellery; Cool = blue/pink veins; Neutral = both.</p>
+          </fieldset>
           <div className="flex gap-2">
             <button type="button" className="btn-primary" onClick={applyManual}>Show recommendations</button>
             {analysis && <button type="button" className="btn-ghost" onClick={() => setEditing(false)}>Cancel</button>}
@@ -229,8 +275,12 @@ function AnalysisContent() {
 export default function AnalysisPage() {
   return (
     <div className="page">
-      <h1 className="h1 mb-1">My Face Analysis</h1>
-      <p className="mb-5 text-sm text-stone-600">Your face shape and skin tone, and what we recommend for them.</p>
+      <PageHero
+        title="My Face Analysis"
+        subtitle="Your face shape and skin tone — and the shades and styles we recommend for them."
+        image="/images/woman-makeup-portrait.jpg"
+        imageAlt="Beauty portrait"
+      />
       <Suspense fallback={<PageLoader />}><AnalysisContent /></Suspense>
     </div>
   );

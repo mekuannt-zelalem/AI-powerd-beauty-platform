@@ -4,7 +4,7 @@ const { query } = require('../db');
 const validate = require('../middleware/validate');
 const { optionalAuth, requireAuth, requireRole } = require('../middleware/auth');
 const {
-  asyncHandler, notFound, forbidden,
+  asyncHandler, notFound, forbidden, badRequest,
 } = require('../utils/errors');
 const { SERVICE_TYPES } = require('../utils/constants');
 const { notify } = require('../services/notifications');
@@ -40,7 +40,9 @@ router.get('/', validate(listSchema, 'query'), asyncHandler(async (req, res) => 
     `SELECT s.id, s.name, s.description, s.area, s.city, s.cover_url, s.address,
             MIN(sv.price) AS starting_price,
             COALESCE(array_agg(DISTINCT sv.type) FILTER (WHERE sv.id IS NOT NULL), '{}') AS service_types,
-            COUNT(DISTINCT sv.id)::int AS service_count
+            COUNT(DISTINCT sv.id)::int AS service_count,
+            (SELECT ROUND(AVG(r.rating)::numeric, 1) FROM reviews r WHERE r.salon_id = s.id) AS avg_rating,
+            (SELECT COUNT(*)::int FROM reviews r WHERE r.salon_id = s.id) AS review_count
        FROM salons s LEFT JOIN services sv ON sv.salon_id = s.id AND sv.is_active
       WHERE ${where.join(' AND ')}
       GROUP BY s.id ORDER BY s.name`,
@@ -75,15 +77,80 @@ router.get('/:id(\\d+)', optionalAuth, asyncHandler(async (req, res) => {
   const salon = rows[0];
   const canSeeHidden = req.user && (req.user.role === 'admin' || req.user.id === salon?.owner_id);
   if (!salon || (salon.status !== 'approved' && !canSeeHidden)) throw notFound('Salon not found');
-  const [services, portfolio] = await Promise.all([
+  const [services, portfolio, staff, reviews, summary] = await Promise.all([
     query(
       `SELECT * FROM services WHERE salon_id = $1 ${canSeeHidden ? '' : 'AND is_active'} ORDER BY type, price`,
       [salon.id],
     ),
     query('SELECT * FROM portfolio_images WHERE salon_id = $1 ORDER BY created_at DESC', [salon.id]),
+    query(
+      `SELECT * FROM staff WHERE salon_id = $1 ${canSeeHidden ? '' : 'AND is_active'} ORDER BY name`,
+      [salon.id],
+    ),
+    query(
+      `SELECT r.id, r.rating, r.comment, r.created_at, r.user_id, u.name AS user_name,
+              (r.user_id = $2) AS is_mine
+         FROM reviews r JOIN users u ON u.id = r.user_id
+        WHERE r.salon_id = $1 ORDER BY r.created_at DESC LIMIT 50`,
+      [salon.id, req.user?.id ?? -1],
+    ),
+    query('SELECT ROUND(AVG(rating)::numeric, 1) AS avg, COUNT(*)::int AS count FROM reviews WHERE salon_id = $1', [salon.id]),
   ]);
-  res.json({ salon: { ...salon, services: services.rows, portfolio: portfolio.rows } });
+  res.json({
+    salon: {
+      ...salon,
+      services: services.rows,
+      portfolio: portfolio.rows,
+      staff: staff.rows,
+      reviews: reviews.rows,
+      avg_rating: summary.rows[0].avg,
+      review_count: summary.rows[0].count,
+    },
+  });
 }));
+
+// ----- Reviews -----
+const reviewSchema = z.object({
+  rating: z.coerce.number().int().min(1).max(5),
+  comment: z.string().trim().max(1000).nullable().optional(),
+});
+
+// One review per user per salon; submitting again updates it (upsert).
+router.post(
+  '/:id(\\d+)/reviews',
+  requireAuth,
+  validate(reviewSchema),
+  asyncHandler(async (req, res) => {
+    const { rows } = await query('SELECT id, owner_id, status FROM salons WHERE id = $1', [req.params.id]);
+    const salon = rows[0];
+    if (!salon || salon.status !== 'approved') throw notFound('Salon not found');
+    if (salon.owner_id === req.user.id) throw badRequest('You cannot review your own salon');
+    const { rows: saved } = await query(
+      `INSERT INTO reviews (salon_id, user_id, rating, comment)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (salon_id, user_id)
+       DO UPDATE SET rating = EXCLUDED.rating, comment = EXCLUDED.comment, updated_at = NOW()
+       RETURNING *`,
+      [salon.id, req.user.id, req.body.rating, req.body.comment ?? null],
+    );
+    const salonRow = await query('SELECT name FROM salons WHERE id = $1', [salon.id]);
+    await notify(salon.owner_id, `${req.user.name} rated ${salonRow.rows[0].name} ${req.body.rating}/5`, '/owner');
+    res.status(201).json({ review: saved[0] });
+  }),
+);
+
+router.delete(
+  '/:id(\\d+)/reviews/mine',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const { rowCount } = await query(
+      'DELETE FROM reviews WHERE salon_id = $1 AND user_id = $2',
+      [req.params.id, req.user.id],
+    );
+    if (!rowCount) throw notFound('Review not found');
+    res.status(204).end();
+  }),
+);
 
 const salonSchema = z.object({
   name: z.string().trim().min(2).max(150),
@@ -243,6 +310,74 @@ router.delete(
       [req.params.imageId, req.params.id],
     );
     if (!rowCount) throw notFound('Image not found');
+    res.status(204).end();
+  }),
+);
+
+// ----- Staff -----
+const staffSchema = z.object({
+  name: z.string().trim().min(2).max(150),
+  title: z.string().trim().max(100).nullable().optional(),
+  bio: z.string().max(1000).nullable().optional(),
+  photoUrl: z.string().url().nullable().optional().or(z.literal('')),
+  specialties: z.array(z.string().trim().min(1).max(60)).max(10).optional(),
+  isActive: z.boolean().optional(),
+});
+const staffCols = {
+  name: 'name', title: 'title', bio: 'bio', photoUrl: 'photo_url',
+  specialties: 'specialties', isActive: 'is_active',
+};
+
+router.post(
+  '/:id(\\d+)/staff',
+  requireAuth,
+  requireRole('salon_owner', 'admin'),
+  validate(staffSchema),
+  asyncHandler(async (req, res) => {
+    await loadSalonForEdit(req.params.id, req.user);
+    const keys = Object.keys(req.body).filter((k) => req.body[k] !== undefined);
+    const values = keys.map((k) => (req.body[k] === '' ? null : req.body[k]));
+    values.push(req.params.id);
+    const { rows } = await query(
+      `INSERT INTO staff (${keys.map((k) => staffCols[k]).join(', ')}, salon_id)
+       VALUES (${keys.map((_, i) => `$${i + 1}`).join(', ')}, $${values.length}) RETURNING *`,
+      values,
+    );
+    res.status(201).json({ staff: rows[0] });
+  }),
+);
+
+router.put(
+  '/:id(\\d+)/staff/:staffId(\\d+)',
+  requireAuth,
+  requireRole('salon_owner', 'admin'),
+  validate(staffSchema.partial()),
+  asyncHandler(async (req, res) => {
+    await loadSalonForEdit(req.params.id, req.user);
+    const keys = Object.keys(req.body).filter((k) => req.body[k] !== undefined);
+    const values = keys.map((k) => (req.body[k] === '' ? null : req.body[k]));
+    values.push(req.params.staffId, req.params.id);
+    const { rows } = await query(
+      `UPDATE staff SET ${keys.map((k, i) => `${staffCols[k]} = $${i + 1}`).join(', ') || 'id = id'}
+       WHERE id = $${values.length - 1} AND salon_id = $${values.length} RETURNING *`,
+      values,
+    );
+    if (!rows[0]) throw notFound('Staff member not found');
+    res.json({ staff: rows[0] });
+  }),
+);
+
+router.delete(
+  '/:id(\\d+)/staff/:staffId(\\d+)',
+  requireAuth,
+  requireRole('salon_owner', 'admin'),
+  asyncHandler(async (req, res) => {
+    await loadSalonForEdit(req.params.id, req.user);
+    const { rowCount } = await query(
+      'UPDATE staff SET is_active = FALSE WHERE id = $1 AND salon_id = $2',
+      [req.params.staffId, req.params.id],
+    );
+    if (!rowCount) throw notFound('Staff member not found');
     res.status(204).end();
   }),
 );

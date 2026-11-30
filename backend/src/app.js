@@ -32,6 +32,7 @@ app.use('/api/recommendations', recommendationsRouter);
 app.use('/api/rules', rulesRouter);
 app.use('/api/analyses', require('./routes/analyses'));
 app.use('/api/looks', require('./routes/looks'));
+app.use('/api/users', require('./routes/users'));
 app.use('/api/collections', require('./routes/collections'));
 app.use('/api/salons', require('./routes/salons'));
 app.use('/api/appointments', require('./routes/appointments'));

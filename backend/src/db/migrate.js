@@ -3,7 +3,7 @@ const path = require('path');
 const { pool } = require('./index');
 
 const TABLES = [
-  'notifications', 'appointments', 'portfolio_images', 'services', 'salons',
+  'notifications', 'appointments', 'reviews', 'portfolio_images', 'services', 'salons',
   'recommendation_rules', 'collection_looks', 'collections', 'look_items', 'looks',
   'products', 'face_analyses', 'users',
 ];

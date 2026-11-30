@@ -1,7 +1,7 @@
 const bcrypt = require('bcryptjs');
 const { pool } = require('./index');
 const { migrate } = require('./migrate');
-const { products, rules, salons } = require('./seedData');
+const { products, rules, salons, reviews, CATEGORY_IMAGE } = require('./seedData');
 
 const DEMO_PASSWORD = 'Password123!';
 
@@ -10,7 +10,7 @@ async function seed() {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    await client.query(`TRUNCATE notifications, appointments, portfolio_images, services, salons,
+    await client.query(`TRUNCATE notifications, appointments, reviews, portfolio_images, services, salons,
       recommendation_rules, collection_looks, collections, look_items, looks, products,
       face_analyses, users RESTART IDENTITY CASCADE`);
 
@@ -34,12 +34,12 @@ async function seed() {
 
     const productIds = {};
     // eslint-disable-next-line no-restricted-syntax
-    for (const [name, category, brand, shadeName, shadeHex, style, price] of products) {
+    for (const [name, category, brand, shadeName, shadeHex, style, price, image] of products) {
       // eslint-disable-next-line no-await-in-loop
       const { rows } = await client.query(
-        `INSERT INTO products (name, category, brand, shade_name, shade_hex, style, price)
-         VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
-        [name, category, brand, shadeName, shadeHex, style, price],
+        `INSERT INTO products (name, category, brand, shade_name, shade_hex, style, price, image_url)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+        [name, category, brand, shadeName, shadeHex, style, price, image || CATEGORY_IMAGE[category] || null],
       );
       productIds[`${name}|${shadeName}`] = rows[0].id;
     }
@@ -56,6 +56,7 @@ async function seed() {
     }
 
     const owners = [userIds['owner@beautyar.et'], userIds['owner@beautyar.et'], userIds['owner2@beautyar.et'], userIds['owner2@beautyar.et']];
+    const salonIds = [];
     // eslint-disable-next-line no-restricted-syntax
     for (const [i, s] of salons.entries()) {
       // eslint-disable-next-line no-await-in-loop
@@ -65,6 +66,7 @@ async function seed() {
         [owners[i], s.name, s.description, s.address, s.area, s.city, s.phone, s.openingHours, s.status],
       );
       const salonId = rows[0].id;
+      salonIds.push(salonId);
       // eslint-disable-next-line no-restricted-syntax
       for (const [name, type, price, duration] of s.services) {
         // eslint-disable-next-line no-await-in-loop
@@ -83,9 +85,18 @@ async function seed() {
       }
     }
 
+    // eslint-disable-next-line no-restricted-syntax
+    for (const [salonIdx, email, rating, comment] of reviews) {
+      // eslint-disable-next-line no-await-in-loop
+      await client.query(
+        'INSERT INTO reviews (salon_id, user_id, rating, comment) VALUES ($1, $2, $3, $4)',
+        [salonIds[salonIdx], userIds[email], rating, comment],
+      );
+    }
+
     await client.query('COMMIT');
     return {
-      users: users.length, products: products.length, rules: rules.length, salons: salons.length,
+      users: users.length, products: products.length, rules: rules.length, salons: salons.length, reviews: reviews.length,
     };
   } catch (err) {
     await client.query('ROLLBACK');

@@ -8,7 +8,7 @@ import { api, errorMessage } from "@/lib/api";
 import type { Collection, Look } from "@/lib/types";
 import { CATEGORY_LABELS } from "@/lib/types";
 import {
-  Alert, EmptyState, Modal, PageLoader, RequireAuth, Swatch,
+  Alert, EmptyState, Modal, PageHero, PageLoader, RequireAuth, Swatch,
 } from "@/components/ui";
 
 function LooksContent() {
@@ -79,13 +79,14 @@ function LooksContent() {
 
   return (
     <div className="page">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="h1">My Looks</h1>
-          <p className="text-sm text-stone-600">Saved looks and collections.</p>
-        </div>
+      <PageHero
+        title="My Looks"
+        subtitle="Your saved looks and collections — share them or try them again anytime."
+        image="/images/portrait3.jpg"
+        imageAlt="Makeup look"
+      >
         <Link href="/try-on" className="btn-primary"><Wand2 className="h-4 w-4" /> Create a new look</Link>
-      </div>
+      </PageHero>
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <button type="button" className={filter === null ? "btn-primary" : "btn-secondary"} onClick={() => setFilter(null)}>All looks</button>
         {collections.map((c) => (

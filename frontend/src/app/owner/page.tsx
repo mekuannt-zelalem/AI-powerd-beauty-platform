@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ExternalLink, ImagePlus, Plus, Trash2 } from "lucide-react";
 import { api, errorMessage, uploadImage } from "@/lib/api";
-import { SERVICE_TYPES, type Salon, type Service } from "@/lib/types";
+import { SERVICE_TYPES, type Salon, type Service, type StaffMember } from "@/lib/types";
 import {
   Alert, EmptyState, Modal, PageLoader, RequireAuth, SalonImage, Spinner, StatusBadge, formatPrice, titleCase,
 } from "@/components/ui";
@@ -202,6 +202,96 @@ function PortfolioEditor({ salon, reload }: { salon: Salon; reload: () => void }
   );
 }
 
+function StaffEditor({ salon, reload }: { salon: Salon; reload: () => void }) {
+  const [editing, setEditing] = useState<Partial<StaffMember> | null>(null);
+  const [specText, setSpecText] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  const openEdit = (s: StaffMember | null) => {
+    setSpecText(s?.specialties?.join(", ") || "");
+    setEditing(s ? { ...s } : { is_active: true });
+    setError(null);
+  };
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editing) return;
+    const body = {
+      name: editing.name,
+      title: editing.title || null,
+      bio: editing.bio || null,
+      photoUrl: editing.photo_url || null,
+      specialties: specText.split(",").map((s) => s.trim()).filter(Boolean),
+    };
+    try {
+      if (editing.id) await api(`/salons/${salon.id}/staff/${editing.id}`, { method: "PUT", body });
+      else await api(`/salons/${salon.id}/staff`, { method: "POST", body });
+      setEditing(null);
+      reload();
+    } catch (err) { setError(errorMessage(err)); }
+  };
+
+  const remove = async (s: StaffMember) => {
+    if (!window.confirm(`Remove ${s.name} from your team?`)) return;
+    await api(`/salons/${salon.id}/staff/${s.id}`, { method: "DELETE" }).catch((e) => setError(errorMessage(e)));
+    reload();
+  };
+
+  const active = (salon.staff || []).filter((s) => s.is_active);
+  return (
+    <div>
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-lg font-semibold">Our team</h2>
+        <button type="button" className="btn-primary py-1.5" onClick={() => openEdit(null)}><Plus className="h-4 w-4" /> Add staff</button>
+      </div>
+      {active.length === 0 ? <p className="text-sm text-stone-500">Introduce your stylists and therapists so customers know who will serve them.</p> : (
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {active.map((s) => (
+            <li key={s.id} className="flex items-start gap-3 rounded-xl border border-stone-200 p-3">
+              {s.photo_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={s.photo_url} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />
+              ) : (
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-rose-100 text-lg font-semibold text-rose-700">{s.name.charAt(0)}</span>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="font-medium">{s.name}{s.title && <span className="ml-1 text-xs font-normal text-stone-500">· {s.title}</span>}</p>
+                {s.specialties?.length > 0 && <p className="text-xs text-stone-500">{s.specialties.join(", ")}</p>}
+                {s.bio && <p className="mt-0.5 line-clamp-2 text-xs text-stone-500">{s.bio}</p>}
+                <div className="mt-1 flex gap-2">
+                  <button type="button" className="btn-ghost px-2 py-0.5 text-xs" onClick={() => openEdit(s)}>Edit</button>
+                  <button type="button" className="btn-ghost px-2 py-0.5 text-xs text-red-600" onClick={() => remove(s)} aria-label={`Remove ${s.name}`}><Trash2 className="h-3.5 w-3.5" /></button>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Modal open={!!editing} onClose={() => setEditing(null)} title={editing?.id ? "Edit staff member" : "Add staff member"}>
+        {editing && (
+          <form onSubmit={save} className="space-y-3">
+            <div className="grid grid-cols-2 gap-2">
+              <div><label className="label" htmlFor="st-name">Name</label><input id="st-name" className="input" value={editing.name || ""} onChange={(e) => setEditing({ ...editing, name: e.target.value })} required minLength={2} /></div>
+              <div><label className="label" htmlFor="st-title">Title</label><input id="st-title" className="input" placeholder="Senior stylist" value={editing.title || ""} onChange={(e) => setEditing({ ...editing, title: e.target.value })} /></div>
+            </div>
+            <div>
+              <label className="label" htmlFor="st-photo">Photo URL</label>
+              <div className="flex gap-2">
+                <input id="st-photo" className="input" value={editing.photo_url || ""} onChange={(e) => setEditing({ ...editing, photo_url: e.target.value })} placeholder="https://…" />
+                <label className="btn-secondary cursor-pointer whitespace-nowrap"><ImagePlus className="h-4 w-4" /> Upload<input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; try { setEditing({ ...editing, photo_url: await uploadImage(f, "salons") }); } catch (err) { setError(errorMessage(err)); } }} /></label>
+              </div>
+            </div>
+            <div><label className="label" htmlFor="st-spec">Specialties (comma separated)</label><input id="st-spec" className="input" value={specText} onChange={(e) => setSpecText(e.target.value)} placeholder="Braids, Colour, Bridal" /></div>
+            <div><label className="label" htmlFor="st-bio">Short bio</label><textarea id="st-bio" className="input" rows={3} value={editing.bio || ""} onChange={(e) => setEditing({ ...editing, bio: e.target.value })} /></div>
+            <Alert>{error}</Alert>
+            <button type="submit" className="btn-primary w-full">Save</button>
+          </form>
+        )}
+      </Modal>
+    </div>
+  );
+}
+
 function OwnerDashboard() {
   const [salons, setSalons] = useState<Salon[] | null>(null);
   const [selected, setSelected] = useState<Salon | null>(null);
@@ -271,6 +361,7 @@ function OwnerDashboard() {
             <SalonForm salon={selected} onSaved={() => load()} />
           </div>
           <div className="card p-5"><ServicesEditor salon={selected} reload={() => loadSalon(selected.id)} /></div>
+          <div className="card p-5"><StaffEditor salon={selected} reload={() => loadSalon(selected.id)} /></div>
           <div className="card p-5"><PortfolioEditor salon={selected} reload={() => loadSalon(selected.id)} /></div>
         </div>
       )}

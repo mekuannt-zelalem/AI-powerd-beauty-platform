@@ -32,7 +32,7 @@ function RegisterForm() {
   };
 
   return (
-    <form onSubmit={submit} className="card space-y-4 p-6">
+    <form onSubmit={submit} className="space-y-4">
       <fieldset className="grid grid-cols-2 gap-2">
         <legend className="label">I am a…</legend>
         {[["user", "Beauty lover"], ["salon_owner", "Salon owner"]].map(([value, label]) => (
@@ -61,9 +61,22 @@ function RegisterForm() {
 
 export default function RegisterPage() {
   return (
-    <div className="page max-w-md">
-      <h1 className="h1 mb-5 text-center">Create your account</h1>
-      <Suspense><RegisterForm /></Suspense>
+    <div className="page max-w-4xl">
+      <div className="fade-up grid overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm sm:grid-cols-[1fr_400px]">
+        <div className="p-6 sm:p-8">
+          <h1 className="h1 mb-5">Create your account</h1>
+          <Suspense><RegisterForm /></Suspense>
+        </div>
+        <div className="relative hidden sm:block">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/lipstick.jpg" alt="Makeup products" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-stone-900/85 via-stone-900/20 to-transparent" />
+          <div className="absolute bottom-5 left-5 right-5 text-white">
+            <p className="text-lg font-semibold">Join Beauty AR</p>
+            <p className="mt-1 text-sm text-white/80">Free forever. Your camera never leaves your device.</p>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

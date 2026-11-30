@@ -1,11 +1,28 @@
 export type Role = "user" | "salon_owner" | "admin";
 export type FaceShape = "oval" | "round" | "square" | "heart" | "oblong";
 export type SkinTone = "very_light" | "light" | "intermediate" | "tan" | "brown" | "dark";
-export type Category = "lipstick" | "blush" | "eyeshadow" | "eyebrow" | "glasses" | "earrings";
+export type SkinType = "dry" | "oily" | "normal" | "combination";
+export type Undertone = "warm" | "cool" | "neutral";
+export type Category = "lipstick" | "blush" | "eyeshadow" | "eyebrow" | "glasses" | "earrings" | "foundation" | "mascara" | "highlighter" | "lipgloss";
 
 export const FACE_SHAPES: FaceShape[] = ["oval", "round", "square", "heart", "oblong"];
 export const SKIN_TONES: SkinTone[] = ["very_light", "light", "intermediate", "tan", "brown", "dark"];
-export const CATEGORIES: Category[] = ["lipstick", "blush", "eyeshadow", "eyebrow", "glasses", "earrings"];
+export const SKIN_TYPES: SkinType[] = ["dry", "oily", "normal", "combination"];
+export const UNDERTONES: Undertone[] = ["warm", "cool", "neutral"];
+
+export const SKIN_TYPE_LABELS: Record<SkinType, string> = {
+  dry: "Dry",
+  oily: "Oily",
+  normal: "Normal",
+  combination: "Combination",
+};
+
+export const UNDERTONE_LABELS: Record<Undertone, string> = {
+  warm: "Warm",
+  cool: "Cool",
+  neutral: "Neutral",
+};
+export const CATEGORIES: Category[] = ["lipstick", "blush", "eyeshadow", "eyebrow", "glasses", "earrings", "foundation", "mascara", "highlighter", "lipgloss"];
 export const SERVICE_TYPES = ["hair", "makeup", "nails", "skin", "brows", "bridal", "other"] as const;
 
 export const CATEGORY_LABELS: Record<Category, string> = {
@@ -15,6 +32,10 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   eyebrow: "Brows",
   glasses: "Glasses",
   earrings: "Earrings",
+  foundation: "Base",
+  mascara: "Lashes",
+  highlighter: "Glow",
+  lipgloss: "Gloss",
 };
 
 export const SKIN_TONE_LABELS: Record<SkinTone, string> = {
@@ -91,6 +112,7 @@ export interface Look {
   items: LookItem[];
   collection_ids: number[];
   ownerName?: string;
+  ownerId?: number | null;
 }
 
 export interface Collection {
@@ -141,6 +163,27 @@ export interface PortfolioImage {
   caption: string | null;
 }
 
+export interface StaffMember {
+  id: number;
+  salon_id: number;
+  name: string;
+  title: string | null;
+  bio: string | null;
+  photo_url: string | null;
+  specialties: string[];
+  is_active: boolean;
+}
+
+export interface Review {
+  id: number;
+  user_name: string;
+  rating: number;
+  comment: string | null;
+  created_at: string;
+  user_id?: number;
+  is_mine?: boolean;
+}
+
 export interface Salon {
   id: number;
   owner_id?: number;
@@ -159,8 +202,12 @@ export interface Salon {
   service_count?: number;
   services?: Service[];
   portfolio?: PortfolioImage[];
+  staff?: StaffMember[];
   owner_name?: string;
   owner_email?: string;
+  avg_rating?: number | null;
+  review_count?: number;
+  reviews?: Review[];
 }
 
 export type AppointmentStatus = "pending" | "confirmed" | "declined" | "rescheduled" | "cancelled";
@@ -199,6 +246,8 @@ export interface FaceAnalysisResult {
   top2?: { shape: FaceShape; prob: number }[];
   probabilities?: Record<FaceShape, number>;
   skinTone: SkinTone;
+  skinType?: SkinType | null;
+  undertone?: Undertone | null;
   ita: number | null;
   isManual: boolean;
   needsConfirmation?: boolean;

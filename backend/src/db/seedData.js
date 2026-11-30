@@ -48,6 +48,26 @@ const products = [
   ['Teardrop Earrings', 'earrings', 'Habesha Jewels', 'Emerald', '#2E8B57', 'drop', 1500],
   ['Habesha Cross Drops', 'earrings', 'Habesha Jewels', 'Gold', '#D4AF37', 'cross', 1700],
   ['Chandelier Earrings', 'earrings', 'Habesha Jewels', 'Rose Gold', '#B76E79', 'chandelier', 2200],
+  // Foundation (evening base; shades span very light to deep skin tones)
+  ['Velvet Base', 'foundation', 'Dilla Beauty', 'Porcelain 100', '#F2DFD0', null, 650],
+  ['Velvet Base', 'foundation', 'Dilla Beauty', 'Ivory 200', '#E7C4AC', null, 650],
+  ['Velvet Base', 'foundation', 'Dilla Beauty', 'Sand 300', '#D6A985', null, 650],
+  ['Velvet Base', 'foundation', 'Dilla Beauty', 'Honey 400', '#BF875F', null, 650],
+  ['Velvet Base', 'foundation', 'Dilla Beauty', 'Amber 500', '#9A5F3C', null, 650],
+  ['Velvet Base', 'foundation', 'Dilla Beauty', 'Espresso 600', '#6B4028', null, 650],
+  ['Velvet Base', 'foundation', 'Dilla Beauty', 'Ebony 700', '#46301F', null, 650],
+  // Mascara
+  ['Lash Amplifier', 'mascara', 'Sidama Glow', 'Black', '#171310', null, 420],
+  ['Lash Amplifier', 'mascara', 'Sidama Glow', 'Brown Black', '#2B1D15', null, 420],
+  ['Lash Amplifier', 'mascara', 'Sidama Glow', 'Deep Navy', '#1F2536', null, 420],
+  // Highlighter
+  ['Lumen Glow', 'highlighter', 'Dilla Beauty', 'Pearl', '#F4E7CE', null, 480],
+  ['Lumen Glow', 'highlighter', 'Dilla Beauty', 'Rose Gold', '#E7B7A4', null, 480],
+  ['Lumen Glow', 'highlighter', 'Dilla Beauty', 'Bronze', '#C08A55', null, 480],
+  // Lip gloss
+  ['Glass Shine', 'lipgloss', 'Sidama Glow', 'Clear Pink', '#EE9BAD', null, 460],
+  ['Glass Shine', 'lipgloss', 'Sidama Glow', 'Coral Shine', '#F07B66', null, 460],
+  ['Glass Shine', 'lipgloss', 'Sidama Glow', 'Berry Glaze', '#8E2A4E', null, 460],
 ];
 
 // [face_shape, skin_tone, item_type, category, value, reason, productKey(name|shade) or null, priority]
@@ -131,6 +151,37 @@ const rules = [
   [null, 'dark', 'makeup', 'blush', 'Deep raisin blush', 'Pigmented enough to show on dark skin.', 'Silk Blush|Deep Raisin', 5],
   [null, 'dark', 'makeup', 'eyeshadow', 'Royal plum or gold', 'Saturated jewel tones flatter dark skin.', 'Lid Color|Royal Plum', 5],
 
+  // --- Skin tone → foundation, mascara, highlighter, lip gloss ---
+  [null, 'very_light', 'makeup', 'foundation', 'Porcelain base', 'A base shade that disappears into very light skin.', 'Velvet Base|Porcelain 100', 6],
+  [null, 'very_light', 'makeup', 'mascara', 'Black mascara', 'Defines light lashes without looking heavy.', 'Lash Amplifier|Black', 3],
+  [null, 'very_light', 'makeup', 'lipgloss', 'Clear pink gloss', 'A sheer wash of shine that flatters fair skin.', 'Glass Shine|Clear Pink', 4],
+
+  [null, 'light', 'makeup', 'foundation', 'Ivory base', 'Even tone without a mask-like finish on light skin.', 'Velvet Base|Ivory 200', 6],
+  [null, 'light', 'makeup', 'mascara', 'Brown black mascara', 'Softer than pure black, still defined.', 'Lash Amplifier|Brown Black', 3],
+  [null, 'light', 'makeup', 'highlighter', 'Pearl highlighter', 'A cool pearl glow suits light skin.', 'Lumen Glow|Pearl', 4],
+  [null, 'light', 'makeup', 'lipgloss', 'Coral shine', 'A fresh glossy pop for light skin.', 'Glass Shine|Coral Shine', 3],
+
+  [null, 'intermediate', 'makeup', 'foundation', 'Sand base', 'Warm neutral that blends into medium skin.', 'Velvet Base|Sand 300', 6],
+  [null, 'intermediate', 'makeup', 'mascara', 'Black mascara', 'Classic definition for medium skin.', 'Lash Amplifier|Black', 3],
+  [null, 'intermediate', 'makeup', 'highlighter', 'Rose gold highlighter', 'Warm metallic glow flatters medium skin.', 'Lumen Glow|Rose Gold', 5],
+  [null, 'intermediate', 'makeup', 'lipgloss', 'Berry glaze', 'A glossy berry stain-like finish.', 'Glass Shine|Berry Glaze', 3],
+
+  [null, 'tan', 'makeup', 'foundation', 'Honey base', 'Golden undertone base for tan skin.', 'Velvet Base|Honey 400', 6],
+  [null, 'tan', 'makeup', 'mascara', 'Brown black mascara', 'Warm brown-black flatters tan skin.', 'Lash Amplifier|Brown Black', 3],
+  [null, 'tan', 'makeup', 'highlighter', 'Bronze highlighter', 'Bronze brings out warmth on tan skin.', 'Lumen Glow|Bronze', 5],
+  [null, 'tan', 'makeup', 'lipgloss', 'Coral shine', 'Warm coral gloss complements tan skin.', 'Glass Shine|Coral Shine', 4],
+
+  [null, 'brown', 'makeup', 'foundation', 'Amber base', 'Rich amber base matches brown skin.', 'Velvet Base|Amber 500', 6],
+  [null, 'brown', 'makeup', 'mascara', 'Black mascara', 'High-contrast definition on brown skin.', 'Lash Amplifier|Black', 3],
+  [null, 'brown', 'makeup', 'highlighter', 'Bronze highlighter', 'Pigmented enough to show on brown skin.', 'Lumen Glow|Bronze', 5],
+  [null, 'brown', 'makeup', 'lipgloss', 'Berry glaze', 'Deep glossy berry flatters brown skin.', 'Glass Shine|Berry Glaze', 4],
+
+  [null, 'dark', 'makeup', 'foundation', 'Espresso base', 'Deep base that blends into dark skin.', 'Velvet Base|Espresso 600', 6],
+  [null, 'dark', 'makeup', 'mascara', 'Black mascara', 'Bold definition for dark skin.', 'Lash Amplifier|Black', 4],
+  [null, 'dark', 'makeup', 'mascara', 'Deep navy mascara', 'A subtle colour alternative to black.', 'Lash Amplifier|Deep Navy', 2],
+  [null, 'dark', 'makeup', 'highlighter', 'Rose gold highlighter', 'Metallic warmth glows on dark skin.', 'Lumen Glow|Rose Gold', 5],
+  [null, 'dark', 'makeup', 'lipgloss', 'Berry glaze', 'Rich glossy finish for dark skin.', 'Glass Shine|Berry Glaze', 4],
+
   // A few combined rules (more specific, ranked first)
   ['heart', 'brown', 'makeup', 'lipstick', 'Terracotta satin', 'Warm mid-depth shade balances a heart face and brown skin.', 'Satin Glow|Terracotta', 6],
   ['round', 'dark', 'accessory', 'earrings', 'Gold Habesha cross drops', 'Long gold drops lengthen the face and glow on dark skin.', 'Habesha Cross Drops|Gold', 6],
@@ -195,4 +246,26 @@ const salons = [
   },
 ];
 
-module.exports = { products, rules, salons };
+// Fallback product images per category (served from the frontend's /images folder).
+const CATEGORY_IMAGE = {
+  lipstick: '/images/lipstick.jpg',
+  lipgloss: '/images/lipstick.jpg',
+  blush: '/images/portrait4.jpg',
+  eyeshadow: '/images/portrait2.jpg',
+  mascara: '/images/brushes.jpg',
+  foundation: '/images/portrait3.jpg',
+  highlighter: '/images/portrait1.jpg',
+  eyebrow: '/images/brushes.jpg',
+  earrings: '/images/earrings.jpg',
+  glasses: '/images/salon2.jpg',
+};
+
+// [salon index, user email, rating, comment]
+const reviews = [
+  [0, 'user@beautyar.et', 5, 'The bridal makeup was flawless and the team was so professional.'],
+  [0, 'owner2@beautyar.et', 4, 'Lovely studio and easy booking through the app.'],
+  [1, 'user@beautyar.et', 4, 'Great modern cuts, very neat work.'],
+  [2, 'user@beautyar.et', 5, 'Best nail art in Dilla, hands down.'],
+];
+
+module.exports = { products, rules, salons, reviews, CATEGORY_IMAGE };

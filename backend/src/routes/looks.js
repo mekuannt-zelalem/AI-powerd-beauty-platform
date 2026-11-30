@@ -31,9 +31,15 @@ async function getLook(where, params) {
 router.get('/shared/:token', asyncHandler(async (req, res) => {
   const look = await getLook('l.share_token = $1', [req.params.token]);
   if (!look) throw notFound('Shared look not found');
-  const owner = await query('SELECT name FROM users WHERE id = $1', [look.user_id]);
+  const owner = await query('SELECT id, name FROM users WHERE id = $1', [look.user_id]);
   const { user_id: _u, ...rest } = look;
-  res.json({ look: { ...rest, ownerName: owner.rows[0]?.name.split(' ')[0] } });
+  res.json({
+    look: {
+      ...rest,
+      ownerName: owner.rows[0]?.name.split(' ')[0],
+      ownerId: owner.rows[0]?.id ?? null,
+    },
+  });
 }));
 
 router.use(requireAuth);

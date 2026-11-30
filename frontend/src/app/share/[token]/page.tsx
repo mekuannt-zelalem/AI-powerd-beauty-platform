@@ -40,6 +40,11 @@ export default function SharedLookPage() {
             ))}
           </ul>
           <Link href={`/try-on?shared=${token}`} className="btn-primary w-full">Try this look on</Link>
+          {look.ownerId && (
+            <Link href={`/u/${look.ownerId}`} className="block text-center text-sm text-rose-700 underline">
+              More looks by {look.ownerName}
+            </Link>
+          )}
         </div>
       </div>
     </div>
