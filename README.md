@@ -132,8 +132,8 @@ All routes are under `/api`. Protected routes need `Authorization: Bearer <token
 
 ## Deployment (Report Fig. 4.6)
 
-- **Front end on Vercel:** set the root directory to `frontend` and set `NEXT_PUBLIC_API_URL` to the API's URL.
-- **API on Railway (or any Node host):** set the root directory to `backend`. Set `DATABASE_URL`, `DATABASE_SSL=true` for a managed database, a long random `JWT_SECRET`, `CORS_ORIGIN` and `FRONTEND_URL` to the Vercel URL, `PUBLIC_URL`, and optionally `CLOUDINARY_URL`. Tables are created automatically on start. Run `npm run seed` once for demo data.
+- **Front end on Vercel:** set the root directory to `frontend` and set `API_PROXY_TARGET` to the API's URL. The browser calls `/api` on the web origin and Next.js proxies the request. Alternatively, set `NEXT_PUBLIC_API_URL` to call the API directly.
+- **API on Railway (or any Node host):** set the root directory to `backend`. Set `DATABASE_URL`, `DATABASE_SSL=true` for a managed database, a long random `JWT_SECRET`, `CORS_ORIGIN` and `FRONTEND_URL` to the Vercel URL, and optionally `CLOUDINARY_URL`. Tables are created automatically on start. Run `npm run seed` once for demo data.
 - **Password reset e-mails:** no e-mail provider is configured. Outside production the reset link is returned in the API response and shown on the page. In production, connect an e-mail service in `backend/src/routes/auth.js`.
 
 ## Project structure

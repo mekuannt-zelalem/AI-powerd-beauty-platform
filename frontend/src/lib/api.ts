@@ -1,4 +1,5 @@
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/$/, "");
+// Empty = same origin: requests go to /api and Next.js proxies them to the backend (see next.config.mjs).
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
 const TOKEN_KEY = "beautyar_token";
 
 export class ApiError extends Error {

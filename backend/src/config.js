@@ -15,7 +15,8 @@ const config = {
   frontendUrl: process.env.FRONTEND_URL || 'http://localhost:3000',
   cloudinaryUrl: process.env.CLOUDINARY_URL || '',
   uploadDir: process.env.UPLOAD_DIR || 'uploads',
-  publicUrl: process.env.PUBLIC_URL || `http://localhost:${process.env.PORT || 4000}`,
+  // Empty = relative /uploads URLs, served through the web app's proxy.
+  publicUrl: (process.env.PUBLIC_URL || '').replace(/\/$/, ''),
   databaseSsl: process.env.DATABASE_SSL === 'true',
 };
 
