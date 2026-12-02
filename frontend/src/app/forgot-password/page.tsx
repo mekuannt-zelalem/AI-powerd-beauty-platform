@@ -25,11 +25,14 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="page max-w-md">
-      <h1 className="h1 mb-5 text-center">Reset your password</h1>
+      <div className="mb-6 text-center">
+        <h1 className="h1 mb-2">Reset your password</h1>
+        <p className="text-stone-600">Enter your email address and we'll send you a reset link</p>
+      </div>
       <form onSubmit={submit} className="card space-y-4 p-6">
         <div>
           <label htmlFor="email" className="label">E-mail</label>
-          <input id="email" type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <input id="email" type="email" className="input transition-shadow focus:shadow-sm" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="you@example.com" />
         </div>
         <Alert>{error}</Alert>
         {result && (
@@ -40,7 +43,10 @@ export default function ForgotPasswordPage() {
             )}
           </Alert>
         )}
-        <button type="submit" className="btn-primary w-full" disabled={busy}>{busy && <Spinner className="h-4 w-4" />} Send reset link</button>
+        <button type="submit" className="btn-primary w-full transition-transform hover:scale-[1.02]" disabled={busy}>{busy && <Spinner className="h-4 w-4" />} Send reset link</button>
+        <p className="text-center text-sm">
+          <a href="/login" className="text-rose-700 hover:underline">Back to login</a>
+        </p>
       </form>
     </div>
   );

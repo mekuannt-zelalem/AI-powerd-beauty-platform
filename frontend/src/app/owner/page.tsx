@@ -112,21 +112,21 @@ function ServicesEditor({ salon, reload }: { salon: Salon; reload: () => void })
     <div>
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-lg font-semibold">Services & prices</h2>
-        <button type="button" className="btn-primary py-1.5" onClick={() => { setError(null); setEditing({ type: "hair", duration_min: 60 }); }}><Plus className="h-4 w-4" /> Add service</button>
+        <button type="button" className="btn-primary py-1.5 transition-transform hover:scale-105" onClick={() => { setError(null); setEditing({ type: "hair", duration_min: 60 }); }}><Plus className="h-4 w-4" /> Add service</button>
       </div>
       {active.length === 0 ? <p className="text-sm text-stone-500">Add at least one service so customers can book.</p> : (
         <table className="w-full text-sm">
           <thead><tr className="text-left text-stone-500"><th className="py-1">Service</th><th>Type</th><th>Duration</th><th>Price</th><th /></tr></thead>
           <tbody>
             {active.map((s) => (
-              <tr key={s.id} className="border-t border-stone-100">
+              <tr key={s.id} className="border-t border-stone-100 hover:bg-stone-50 transition-colors">
                 <td className="py-2 font-medium">{s.name}</td>
                 <td>{titleCase(s.type)}</td>
                 <td>{s.duration_min} min</td>
                 <td>{formatPrice(s.price)}</td>
                 <td className="text-right">
-                  <button type="button" className="btn-ghost px-2 py-1 text-xs" onClick={() => { setError(null); setEditing(s); }}>Edit</button>
-                  <button type="button" className="btn-ghost px-2 py-1 text-xs text-red-600" onClick={() => remove(s)} aria-label={`Remove ${s.name}`}><Trash2 className="h-3.5 w-3.5" /></button>
+                  <button type="button" className="btn-ghost px-2 py-1 text-xs transition-transform hover:scale-105" onClick={() => { setError(null); setEditing(s); }}>Edit</button>
+                  <button type="button" className="btn-ghost px-2 py-1 text-xs text-red-600 transition-transform hover:scale-105" onClick={() => remove(s)} aria-label={`Remove ${s.name}`}><Trash2 className="h-3.5 w-3.5" /></button>
                 </td>
               </tr>
             ))}
@@ -149,7 +149,7 @@ function ServicesEditor({ salon, reload }: { salon: Salon; reload: () => void })
             </div>
             <div><label className="label" htmlFor="sv-desc">Description</label><input id="sv-desc" className="input" value={editing.description || ""} onChange={(e) => setEditing({ ...editing, description: e.target.value })} /></div>
             <Alert>{error}</Alert>
-            <button type="submit" className="btn-primary w-full">Save</button>
+            <button type="submit" className="btn-primary w-full transition-transform hover:scale-105">Save</button>
           </form>
         )}
       </Modal>
@@ -184,8 +184,8 @@ function PortfolioEditor({ salon, reload }: { salon: Salon; reload: () => void }
       <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {(salon.portfolio || []).map((img) => (
           <div key={img.id} className="group relative">
-            <SalonImage url={img.url} seed={`${img.id}${img.caption}`} label={img.caption || ""} className="aspect-square w-full rounded-xl" />
-            <button type="button" className="absolute right-1 top-1 rounded-full bg-white/90 p-1 text-red-600 shadow" aria-label="Remove photo" onClick={async () => { await api(`/salons/${salon.id}/portfolio/${img.id}`, { method: "DELETE" }); reload(); }}>
+            <SalonImage url={img.url} seed={`${img.id}${img.caption}`} label={img.caption || ""} className="aspect-square w-full rounded-xl transition-transform group-hover:scale-105" />
+            <button type="button" className="absolute right-1 top-1 rounded-full bg-white/90 p-1 text-red-600 shadow opacity-0 group-hover:opacity-100 transition-opacity" aria-label="Remove photo" onClick={async () => { await api(`/salons/${salon.id}/portfolio/${img.id}`, { method: "DELETE" }); reload(); }}>
               <Trash2 className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -193,9 +193,9 @@ function PortfolioEditor({ salon, reload }: { salon: Salon; reload: () => void }
       </div>
       <form onSubmit={add} className="flex flex-col gap-2 sm:flex-row">
         <input className="input" placeholder="Image URL" value={url} onChange={(e) => setUrl(e.target.value)} required type="url" aria-label="Image URL" />
-        <label className="btn-secondary cursor-pointer whitespace-nowrap">{busy ? <Spinner className="h-4 w-4" /> : <ImagePlus className="h-4 w-4" />} Upload<input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} /></label>
+        <label className="btn-secondary cursor-pointer whitespace-nowrap transition-transform hover:scale-105">{busy ? <Spinner className="h-4 w-4" /> : <ImagePlus className="h-4 w-4" />} Upload<input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} /></label>
         <input className="input" placeholder="Caption" value={caption} onChange={(e) => setCaption(e.target.value)} aria-label="Caption" />
-        <button type="submit" className="btn-primary whitespace-nowrap">Add photo</button>
+        <button type="submit" className="btn-primary whitespace-nowrap transition-transform hover:scale-105">Add photo</button>
       </form>
       <div className="mt-2"><Alert>{error}</Alert></div>
     </div>
@@ -242,12 +242,12 @@ function StaffEditor({ salon, reload }: { salon: Salon; reload: () => void }) {
     <div>
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-lg font-semibold">Our team</h2>
-        <button type="button" className="btn-primary py-1.5" onClick={() => openEdit(null)}><Plus className="h-4 w-4" /> Add staff</button>
+        <button type="button" className="btn-primary py-1.5 transition-transform hover:scale-105" onClick={() => openEdit(null)}><Plus className="h-4 w-4" /> Add staff</button>
       </div>
       {active.length === 0 ? <p className="text-sm text-stone-500">Introduce your stylists and therapists so customers know who will serve them.</p> : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {active.map((s) => (
-            <li key={s.id} className="flex items-start gap-3 rounded-xl border border-stone-200 p-3">
+            <li key={s.id} className="flex items-start gap-3 rounded-xl border border-stone-200 p-3 hover:shadow-sm transition-shadow">
               {s.photo_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={s.photo_url} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />
@@ -259,8 +259,8 @@ function StaffEditor({ salon, reload }: { salon: Salon; reload: () => void }) {
                 {s.specialties?.length > 0 && <p className="text-xs text-stone-500">{s.specialties.join(", ")}</p>}
                 {s.bio && <p className="mt-0.5 line-clamp-2 text-xs text-stone-500">{s.bio}</p>}
                 <div className="mt-1 flex gap-2">
-                  <button type="button" className="btn-ghost px-2 py-0.5 text-xs" onClick={() => openEdit(s)}>Edit</button>
-                  <button type="button" className="btn-ghost px-2 py-0.5 text-xs text-red-600" onClick={() => remove(s)} aria-label={`Remove ${s.name}`}><Trash2 className="h-3.5 w-3.5" /></button>
+                  <button type="button" className="btn-ghost px-2 py-0.5 text-xs transition-transform hover:scale-105" onClick={() => openEdit(s)}>Edit</button>
+                  <button type="button" className="btn-ghost px-2 py-0.5 text-xs text-red-600 transition-transform hover:scale-105" onClick={() => remove(s)} aria-label={`Remove ${s.name}`}><Trash2 className="h-3.5 w-3.5" /></button>
                 </div>
               </div>
             </li>
@@ -278,13 +278,13 @@ function StaffEditor({ salon, reload }: { salon: Salon; reload: () => void }) {
               <label className="label" htmlFor="st-photo">Photo URL</label>
               <div className="flex gap-2">
                 <input id="st-photo" className="input" value={editing.photo_url || ""} onChange={(e) => setEditing({ ...editing, photo_url: e.target.value })} placeholder="https://…" />
-                <label className="btn-secondary cursor-pointer whitespace-nowrap"><ImagePlus className="h-4 w-4" /> Upload<input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; try { setEditing({ ...editing, photo_url: await uploadImage(f, "salons") }); } catch (err) { setError(errorMessage(err)); } }} /></label>
+                <label className="btn-secondary cursor-pointer whitespace-nowrap transition-transform hover:scale-105"><ImagePlus className="h-4 w-4" /> Upload<input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; try { setEditing({ ...editing, photo_url: await uploadImage(f, "salons") }); } catch (err) { setError(errorMessage(err)); } }} /></label>
               </div>
             </div>
             <div><label className="label" htmlFor="st-spec">Specialties (comma separated)</label><input id="st-spec" className="input" value={specText} onChange={(e) => setSpecText(e.target.value)} placeholder="Braids, Colour, Bridal" /></div>
             <div><label className="label" htmlFor="st-bio">Short bio</label><textarea id="st-bio" className="input" rows={3} value={editing.bio || ""} onChange={(e) => setEditing({ ...editing, bio: e.target.value })} /></div>
             <Alert>{error}</Alert>
-            <button type="submit" className="btn-primary w-full">Save</button>
+            <button type="submit" className="btn-primary w-full transition-transform hover:scale-105">Save</button>
           </form>
         )}
       </Modal>
@@ -323,21 +323,21 @@ function OwnerDashboard() {
           <p className="text-sm text-stone-600">Manage your profile, services and portfolio.</p>
         </div>
         <div className="flex gap-2">
-          <Link href="/owner/appointments" className="btn-primary">Appointment requests</Link>
-          <button type="button" className="btn-secondary" onClick={() => setCreating(true)}><Plus className="h-4 w-4" /> New salon</button>
+          <Link href="/owner/appointments" className="btn-primary transition-transform hover:scale-105">Appointment requests</Link>
+          <button type="button" className="btn-secondary transition-transform hover:scale-105" onClick={() => setCreating(true)}><Plus className="h-4 w-4" /> New salon</button>
         </div>
       </div>
       <Alert>{error}</Alert>
       {salons.length > 1 && (
         <div className="mb-4 flex flex-wrap gap-2">
           {salons.map((s) => (
-            <button key={s.id} type="button" className={selected?.id === s.id ? "btn-primary" : "btn-secondary"} onClick={() => loadSalon(s.id)}>{s.name}</button>
+            <button key={s.id} type="button" className={selected?.id === s.id ? "btn-primary transition-transform hover:scale-105" : "btn-secondary transition-transform hover:scale-105"} onClick={() => loadSalon(s.id)}>{s.name}</button>
           ))}
         </div>
       )}
       {salons.length === 0 && !creating && (
         <EmptyState title="You have not created a salon profile yet">
-          <button type="button" className="btn-primary mt-3" onClick={() => setCreating(true)}>Create salon profile</button>
+          <button type="button" className="btn-primary mt-3 transition-transform hover:scale-105" onClick={() => setCreating(true)}>Create salon profile</button>
         </EmptyState>
       )}
       {creating && (
@@ -354,15 +354,15 @@ function OwnerDashboard() {
                 <h2 className="text-lg font-semibold">Profile</h2>
                 <StatusBadge status={selected.status} />
               </div>
-              <Link href={`/salons/${selected.id}`} className="btn-ghost text-sm"><ExternalLink className="h-4 w-4" /> View public page</Link>
+              <Link href={`/salons/${selected.id}`} className="btn-ghost text-sm transition-transform hover:scale-105"><ExternalLink className="h-4 w-4" /> View public page</Link>
             </div>
             {selected.status === "pending" && <div className="mb-3"><Alert kind="info">Your salon is waiting for administrator approval. It will appear in the directory once approved.</Alert></div>}
             {selected.status === "suspended" && <div className="mb-3"><Alert kind="warning">Your salon is suspended and hidden from the directory. Contact the administrator.</Alert></div>}
             <SalonForm salon={selected} onSaved={() => load()} />
           </div>
-          <div className="card p-5"><ServicesEditor salon={selected} reload={() => loadSalon(selected.id)} /></div>
-          <div className="card p-5"><StaffEditor salon={selected} reload={() => loadSalon(selected.id)} /></div>
-          <div className="card p-5"><PortfolioEditor salon={selected} reload={() => loadSalon(selected.id)} /></div>
+          <div className="card p-5 hover:shadow-lg transition-shadow"><ServicesEditor salon={selected} reload={() => loadSalon(selected.id)} /></div>
+          <div className="card p-5 hover:shadow-lg transition-shadow"><StaffEditor salon={selected} reload={() => loadSalon(selected.id)} /></div>
+          <div className="card p-5 hover:shadow-lg transition-shadow"><PortfolioEditor salon={selected} reload={() => loadSalon(selected.id)} /></div>
         </div>
       )}
     </div>

@@ -1,9 +1,9 @@
 "use client";
 
+import React, { useEffect } from "react";
 import { clsx } from "clsx";
 import { Loader2, Star, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect } from "react";
 import { useAuth } from "./AuthProvider";
 import type { AppointmentStatus, Role } from "@/lib/types";
 
@@ -14,7 +14,41 @@ export function Spinner({ className }: { className?: string }) {
 export function PageLoader() {
   return (
     <div className="flex min-h-[40vh] items-center justify-center text-rose-600">
-      <Spinner className="h-8 w-8" />
+      <div className="flex flex-col items-center gap-3">
+        <Spinner className="h-8 w-8" />
+        <p className="text-sm text-stone-500">Loading…</p>
+      </div>
+    </div>
+  );
+}
+
+export function Skeleton({ className }: { className?: string }) {
+  return <div className={clsx("animate-pulse rounded-lg bg-stone-200", className)} />;
+}
+
+export function CardSkeleton({ count = 3 }: { count?: number }) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} className="card p-4">
+          <Skeleton className="mb-3 h-40 w-full" />
+          <Skeleton className="mb-2 h-4 w-3/4" />
+          <Skeleton className="h-3 w-1/2" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function TableSkeleton({ rows = 5 }: { rows?: number }) {
+  return (
+    <div className="card overflow-x-auto p-4">
+      <div className="space-y-3">
+        <Skeleton className="h-10 w-full" />
+        {Array.from({ length: rows }).map((_, i) => (
+          <Skeleton key={i} className="h-12 w-full" />
+        ))}
+      </div>
     </div>
   );
 }
@@ -59,7 +93,55 @@ export function Alert({ kind = "error", children }: { kind?: "error" | "success"
     info: "border-sky-200 bg-sky-50 text-sky-800",
     warning: "border-amber-200 bg-amber-50 text-amber-900",
   }[kind];
-  return <div role={kind === "error" ? "alert" : "status"} className={clsx("rounded-lg border px-3 py-2 text-sm", styles)}>{children}</div>;
+  return (
+    <div role={kind === "error" ? "alert" : "status"} className={clsx("fade-in rounded-lg border px-3 py-2 text-sm", styles)}>
+      {children}
+    </div>
+  );
+}
+
+class ErrorBoundaryClass extends React.Component<{ children: React.ReactNode }, { hasError: boolean; error: Error | null }> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    console.error("ErrorBoundary caught an error:", error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="page max-w-md">
+          <div className="card p-6 text-center">
+            <h2 className="mb-2 text-xl font-semibold text-red-700">Something went wrong</h2>
+            <p className="mb-4 text-sm text-stone-600">{this.state.error?.message || "An unexpected error occurred"}</p>
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => {
+                this.setState({ hasError: false, error: null });
+                window.location.reload();
+              }}
+            >
+              Try again
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
+
+export function ErrorBoundary({ children }: { children: React.ReactNode }) {
+  return <ErrorBoundaryClass>{children}</ErrorBoundaryClass>;
 }
 
 export function Modal({ open, onClose, title, children, wide }: {

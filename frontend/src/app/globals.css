@@ -7,46 +7,62 @@
 }
 
 body {
-  @apply bg-rose-50/40 text-stone-800 antialiased;
+  @apply bg-[#FAF7F1] text-stone-800 antialiased;
 }
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium tracking-wide transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
   }
-  .btn-primary { @apply btn bg-rose-600 text-white hover:bg-rose-700 hover:shadow-lg hover:shadow-rose-600/25; }
-  .btn-secondary { @apply btn border border-stone-300 bg-white text-stone-800 hover:border-rose-300 hover:bg-rose-50; }
+  .btn-primary { @apply btn bg-rose-800 text-gold-50 hover:bg-rose-900 hover:shadow-lg hover:shadow-rose-900/20; }
+  .btn-secondary { @apply btn border border-stone-300 bg-white/80 text-stone-800 hover:border-rose-300 hover:bg-rose-50; }
   .btn-ghost { @apply btn text-stone-700 hover:bg-stone-100; }
-  .btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700; }
-  .card { @apply rounded-2xl border border-stone-200 bg-white shadow-sm transition-shadow duration-300; }
-  .card-lift { @apply card hover:-translate-y-1 hover:shadow-xl hover:shadow-rose-900/10; }
-  .input { @apply w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm placeholder:text-stone-400 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-200; }
-  .label { @apply mb-1 block text-sm font-medium text-stone-700; }
-  .chip { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium; }
+  .btn-danger { @apply btn bg-red-700 text-white hover:bg-red-800; }
+  .card { @apply rounded-2xl border border-stone-200/80 bg-white shadow-[0_1px_3px_rgba(60,40,20,0.06)] transition-shadow duration-300; }
+  .card-lift { @apply card hover:-translate-y-1 hover:shadow-xl hover:shadow-rose-950/10; }
+  .input { @apply w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm placeholder:text-stone-400 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-gold-200; }
+  .label { @apply mb-1 block text-sm font-medium tracking-wide text-stone-700; }
+  .chip { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium tracking-wide; }
   .page { @apply mx-auto w-full max-w-6xl px-4 py-6 sm:py-8; }
-  .h1 { @apply text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl; }
-  .section-title { @apply text-center text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl; }
+  .h1 { @apply font-display text-3xl font-medium tracking-tight text-stone-900 sm:text-4xl; }
+  .section-title { @apply text-center font-display text-4xl font-medium tracking-tight text-stone-900 sm:text-5xl; }
   .section-sub { @apply mx-auto mt-3 max-w-2xl text-center text-stone-600; }
-  .eyebrow { @apply chip bg-rose-100 text-rose-700; }
+  .eyebrow { @apply chip bg-gold-100 text-gold-800; }
+  .divider { @apply border-t border-stone-200; }
+  .divider-rose { @apply border-t border-rose-100; }
 }
 
 /* Decorative helpers for the landing page */
 .bg-mesh {
   background:
-    radial-gradient(60rem 30rem at 85% -10%, rgba(251, 113, 133, 0.35), transparent 60%),
-    radial-gradient(50rem 28rem at -10% 20%, rgba(251, 191, 36, 0.28), transparent 60%),
-    radial-gradient(45rem 30rem at 60% 110%, rgba(244, 114, 182, 0.22), transparent 60%),
-    linear-gradient(180deg, #fff1f2 0%, #fff7ed 100%);
+    radial-gradient(60rem 30rem at 85% -10%, rgba(193, 147, 43, 0.20), transparent 60%),
+    radial-gradient(50rem 28rem at -10% 20%, rgba(124, 37, 52, 0.09), transparent 60%),
+    radial-gradient(45rem 30rem at 60% 110%, rgba(222, 192, 119, 0.22), transparent 60%),
+    linear-gradient(180deg, #FFFBF4 0%, #F6EEDF 100%);
 }
 .bg-mesh-dark {
   background:
-    radial-gradient(50rem 30rem at 90% 0%, rgba(251, 113, 133, 0.35), transparent 60%),
-    radial-gradient(40rem 26rem at 0% 100%, rgba(217, 70, 239, 0.25), transparent 60%),
-    linear-gradient(135deg, #1c1917 0%, #4c0519 55%, #831843 100%);
+    radial-gradient(50rem 30rem at 90% 0%, rgba(210, 169, 78, 0.22), transparent 60%),
+    radial-gradient(40rem 26rem at 0% 100%, rgba(124, 37, 52, 0.40), transparent 60%),
+    linear-gradient(135deg, #171310 0%, #2A1B14 55%, #3D2320 100%);
+}
+.bg-mesh-light {
+  background:
+    radial-gradient(50rem 25rem at 80% -10%, rgba(193, 147, 43, 0.12), transparent 60%),
+    radial-gradient(40rem 25rem at -10% 30%, rgba(124, 37, 52, 0.06), transparent 60%),
+    linear-gradient(180deg, #FFFFFF 0%, #FAF7F1 100%);
 }
 .text-gradient {
   @apply bg-clip-text text-transparent;
-  background-image: linear-gradient(90deg, #e11d48, #f59e0b 55%, #db2777);
+  background-image: linear-gradient(90deg, #7A5A1E, #C1932B 55%, #8A6420);
+}
+.text-gradient-light {
+  @apply bg-clip-text text-transparent;
+  background-image: linear-gradient(90deg, #EAD7A8, #C1932B 55%, #DEC077);
+}
+.text-gradient-rose {
+  @apply bg-clip-text text-transparent;
+  background-image: linear-gradient(90deg, #7C2534, #9E3B46 55%, #7C2534);
 }
 
 /* Motion */
@@ -66,6 +82,22 @@ body {
   from { opacity: 0; transform: translateY(18px); }
   to { opacity: 1; transform: translateY(0); }
 }
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
 @keyframes shimmer {
   from { background-position: 200% 0; }
   to { background-position: -200% 0; }
@@ -74,15 +106,29 @@ body {
   0% { transform: scale(0.9); opacity: 0.7; }
   100% { transform: scale(1.6); opacity: 0; }
 }
+@keyframes bounce-subtle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
 
 .animate-float { animation: float 6s ease-in-out infinite; }
 .animate-float-slow { animation: float-slow 8s ease-in-out infinite; }
 .animate-marquee { animation: marquee 32s linear infinite; }
+.animate-bounce-subtle { animation: bounce-subtle 2s ease-in-out infinite; }
 .fade-up { animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.fade-in { animation: fade-in 0.5s ease-out both; }
+.slide-up { animation: slide-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.slide-down { animation: slide-down 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.scale-in { animation: scale-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .pulse-ring { animation: pulse-ring 2.4s ease-out infinite; }
+.shimmer {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-float, .animate-float-slow, .animate-marquee, .fade-up, .pulse-ring {
+  .animate-float, .animate-float-slow, .animate-marquee, .animate-bounce-subtle, .fade-up, .fade-in, .slide-up, .slide-down, .scale-in, .pulse-ring, .shimmer {
     animation: none;
   }
 }

@@ -56,7 +56,7 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
-        <Link href="/" className="flex items-center gap-1.5 font-semibold text-rose-700">
+        <Link href="/" className="flex items-center gap-1.5 font-display text-lg font-semibold tracking-wide text-rose-800">
           <Sparkles className="h-5 w-5" /> Beauty AR
         </Link>
         <nav className="hidden flex-1 items-center gap-1 lg:flex">

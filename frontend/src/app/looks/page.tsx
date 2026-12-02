@@ -20,6 +20,8 @@ function LooksContent() {
   const [newOpen, setNewOpen] = useState(false);
   const [newName, setNewName] = useState("");
   const [shareLook, setShareLook] = useState<Look | null>(null);
+  const [renamingCollection, setRenamingCollection] = useState<number | null>(null);
+  const [renameValue, setRenameValue] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -50,6 +52,16 @@ function LooksContent() {
     if (!window.confirm(`Delete collection "${c.name}"? Looks are kept.`)) return;
     await api(`/collections/${c.id}`, { method: "DELETE" }).catch((e) => setError(errorMessage(e)));
     if (filter === c.id) setFilter(null); else load();
+  };
+
+  const renameCollection = async (c: Collection) => {
+    if (!renameValue.trim()) return;
+    try {
+      await api(`/collections/${c.id}`, { method: "PUT", body: { name: renameValue } });
+      setRenamingCollection(null);
+      setRenameValue("");
+      load();
+    } catch (e) { setError(errorMessage(e)); }
   };
 
   const toggleInCollection = async (look: Look, collectionId: number) => {
@@ -92,6 +104,9 @@ function LooksContent() {
         {collections.map((c) => (
           <span key={c.id} className="inline-flex items-center">
             <button type="button" className={filter === c.id ? "btn-primary rounded-r-none" : "btn-secondary rounded-r-none"} onClick={() => setFilter(c.id)}>{c.name} <span className="text-xs opacity-70">{c.look_count}</span></button>
+            <button type="button" className="btn-secondary rounded-l-none border-l-0 px-2" onClick={() => { setRenamingCollection(c.id); setRenameValue(c.name); }} aria-label={`Rename collection ${c.name}`}>
+              <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+            </button>
             <button type="button" className="btn-secondary rounded-l-none border-l-0 px-2" onClick={() => deleteCollection(c)} aria-label={`Delete collection ${c.name}`}><Trash2 className="h-3.5 w-3.5" /></button>
           </span>
         ))}
@@ -106,7 +121,7 @@ function LooksContent() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {looks.map((look) => (
-            <div key={look.id} className="card overflow-hidden">
+            <div key={look.id} className="card overflow-hidden hover:shadow-lg transition-shadow duration-300">
               {look.snapshot_url ? (
                 <img src={look.snapshot_url} alt={look.name} className="h-44 w-full object-cover" />
               ) : (
@@ -135,16 +150,16 @@ function LooksContent() {
                 {collections.length > 0 && (
                   <div className="flex flex-wrap gap-1">
                     {collections.map((c) => (
-                      <button key={c.id} type="button" onClick={() => toggleInCollection(look, c.id)} className={look.collection_ids.includes(c.id) ? "chip bg-rose-100 text-rose-700" : "chip bg-stone-100 text-stone-500 hover:bg-stone-200"}>
+                      <button key={c.id} type="button" onClick={() => toggleInCollection(look, c.id)} className={look.collection_ids.includes(c.id) ? "chip bg-rose-100 text-rose-700" : "chip bg-stone-100 text-stone-500 hover:bg-stone-200 transition-colors"}>
                         {look.collection_ids.includes(c.id) ? "✓ " : "+ "}{c.name}
                       </button>
                     ))}
                   </div>
                 )}
                 <div className="flex gap-2">
-                  <Link href={`/try-on?look=${look.id}`} className="btn-primary flex-1 py-1.5 text-xs">Try on</Link>
-                  <button type="button" className="btn-secondary py-1.5 text-xs" onClick={() => share(look)}><Link2 className="h-3.5 w-3.5" /> Share</button>
-                  <button type="button" className="btn-secondary py-1.5 text-xs" onClick={() => remove(look)} aria-label="Delete look"><Trash2 className="h-3.5 w-3.5" /></button>
+                  <Link href={`/try-on?look=${look.id}`} className="btn-primary flex-1 py-1.5 text-xs transition-transform hover:scale-105">Try on</Link>
+                  <button type="button" className="btn-secondary py-1.5 text-xs transition-transform hover:scale-105" onClick={() => share(look)}><Link2 className="h-3.5 w-3.5" /> Share</button>
+                  <button type="button" className="btn-secondary py-1.5 text-xs transition-transform hover:scale-105" onClick={() => remove(look)} aria-label="Delete look"><Trash2 className="h-3.5 w-3.5" /></button>
                 </div>
               </div>
             </div>
@@ -155,7 +170,14 @@ function LooksContent() {
       <Modal open={newOpen} onClose={() => setNewOpen(false)} title="New collection">
         <form onSubmit={createCollection} className="space-y-3">
           <input className="input" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="e.g. Wedding season" required maxLength={120} aria-label="Collection name" />
-          <button type="submit" className="btn-primary w-full">Create</button>
+          <button type="submit" className="btn-primary w-full transition-transform hover:scale-105">Create</button>
+        </form>
+      </Modal>
+
+      <Modal open={renamingCollection !== null} onClose={() => setRenamingCollection(null)} title="Rename collection">
+        <form onSubmit={(e) => { e.preventDefault(); const c = collections.find((col) => col.id === renamingCollection); if (c) renameCollection(c); }} className="space-y-3">
+          <input className="input" value={renameValue} onChange={(e) => setRenameValue(e.target.value)} required maxLength={120} aria-label="Collection name" />
+          <button type="submit" className="btn-primary w-full transition-transform hover:scale-105">Save</button>
         </form>
       </Modal>
 
@@ -163,10 +185,10 @@ function LooksContent() {
         <p className="mb-2 text-sm text-stone-600">Anyone with this link can view the look and try it on. {shareLook?.snapshot_url ? "The attached snapshot is visible too." : "No photo is included."}</p>
         <input className="input" readOnly value={shareUrl} onFocus={(e) => e.target.select()} aria-label="Share link" />
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" className="btn-primary" onClick={async () => { await navigator.clipboard?.writeText(shareUrl); setNotice("Link copied"); setShareLook(null); }}>Copy link</button>
+          <button type="button" className="btn-primary transition-transform hover:scale-105" onClick={async () => { await navigator.clipboard?.writeText(shareUrl); setNotice("Link copied"); setShareLook(null); }}>Copy link</button>
           <button
             type="button"
-            className="btn-secondary"
+            className="btn-secondary transition-transform hover:scale-105"
             onClick={async () => {
               if (!shareLook) return;
               await api(`/looks/${shareLook.id}/share`, { method: "DELETE" });

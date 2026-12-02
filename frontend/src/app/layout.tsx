@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { Cormorant_Garamond, Jost } from "next/font/google";
 import { Sparkles } from "lucide-react";
 import "./globals.css";
 import { AuthProvider } from "@/components/AuthProvider";
 import Navbar from "@/components/Navbar";
 import Onboarding from "@/components/Onboarding";
+import { ErrorBoundary } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Beauty AR – Virtual Try-On, Recommendations & Salon Booking",
@@ -12,16 +14,29 @@ export const metadata: Metadata = {
     "AI-powered Beauty AR Platform: try makeup, brows, glasses and earrings on your live camera, get recommendations for your face shape and skin tone, and book local salons.",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#e11d48" };
+const display = Cormorant_Garamond({
+  subsets: ["latin"],
+  variable: "--font-cormorant",
+  weight: ["400", "500", "600", "700"],
+});
+const sans = Jost({
+  subsets: ["latin"],
+  variable: "--font-jost",
+  weight: ["300", "400", "500", "600", "700"],
+});
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#260B12" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <body className="min-h-screen font-sans">
         <AuthProvider>
           <Navbar />
           <Onboarding />
-          <main>{children}</main>
+          <ErrorBoundary>
+            <main>{children}</main>
+          </ErrorBoundary>
           <footer className="mt-12 border-t border-rose-100 bg-gradient-to-b from-white to-rose-50/60">
             <div className="page grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4">
               <div className="lg:col-span-2">

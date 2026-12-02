@@ -65,7 +65,7 @@ export default function PublicProfilePage() {
                 <img src={look.snapshot_url} alt={look.name} className="h-44 w-full object-cover transition group-hover:scale-105" />
               ) : (
                 <div className="flex h-28 items-center justify-center bg-gradient-to-br from-rose-50 to-amber-50">
-                  <Swatch hex="#e11d48" size={40} />
+                  <Swatch hex="#7C2534" size={40} />
                 </div>
               )}
               <div className="p-4">

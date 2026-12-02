@@ -58,10 +58,10 @@ function SalonDirectory() {
       {!salons ? <PageLoader /> : salons.length === 0 ? <EmptyState title="No salons match your filters" /> : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {salons.map((s) => (
-            <Link key={s.id} href={`/salons/${s.id}`} className="card overflow-hidden transition hover:shadow-md">
+            <Link key={s.id} href={`/salons/${s.id}`} className="card overflow-hidden transition-all hover:shadow-xl hover:-translate-y-1">
               <SalonImage url={s.cover_url} seed={s.name} label={s.name} className="h-36 w-full" />
               <div className="space-y-2 p-4">
-                <p className="font-semibold">{s.name}</p>
+                <p className="font-semibold hover:text-rose-700 transition-colors">{s.name}</p>
                 {s.avg_rating != null && (
                   <p className="flex items-center gap-1.5 text-sm">
                     <Stars rating={Number(s.avg_rating)} />

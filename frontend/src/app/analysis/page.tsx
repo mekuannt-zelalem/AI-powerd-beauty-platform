@@ -31,22 +31,24 @@ function whyText(r: Recommendation): string {
 
 function RecList({ title, icon: Icon, items }: { title: string; icon: typeof Palette; items: Recommendation[] }) {
   return (
-    <div className="card p-4">
-      <h3 className="mb-3 flex items-center gap-2 font-semibold"><Icon className="h-5 w-5 text-rose-600" /> {title}</h3>
+    <div className="card p-4 hover:shadow-lg transition-shadow duration-300">
+      <h3 className="mb-3 flex items-center gap-2 font-semibold">
+        <Icon className="h-5 w-5 text-rose-600" /> {title}
+      </h3>
       {items.length === 0 ? <p className="text-sm text-stone-500">No suggestions yet.</p> : (
         <ul className="space-y-3">
-          {items.map((r) => (
-            <li key={r.ruleId} className="flex items-start gap-3">
+          {items.map((r, index) => (
+            <li key={r.ruleId} className="flex items-start gap-3 group">
               {r.product ? <Swatch hex={r.product.shadeHex} size={30} /> : <span className="mt-1 h-7 w-7 shrink-0 rounded-full bg-stone-100" />}
               <div className="flex-1">
-                <p className="text-sm font-medium">
+                <p className="text-sm font-medium group-hover:text-rose-700 transition-colors">
                   {r.value}
                   {r.category && r.category !== "hairstyle" && <span className="ml-1 text-xs font-normal capitalize text-stone-500">· {r.category}</span>}
                 </p>
                 {r.product && <p className="text-xs text-stone-500">{r.product.name} – {r.product.shadeName}{r.product.style ? ` (${titleCase(r.product.style)})` : ""}</p>}
                 <p className="mt-0.5 text-xs text-stone-400"><span className="font-medium text-stone-500">Why:</span> {whyText(r)}</p>
               </div>
-              {r.product && <Link href={`/try-on?products=${r.product.id}`} className="btn-secondary shrink-0 px-3 py-1 text-xs">Try on</Link>}
+              {r.product && <Link href={`/try-on?products=${r.product.id}`} className="btn-secondary shrink-0 px-3 py-1 text-xs transition-transform hover:scale-105">Try on</Link>}
             </li>
           ))}
         </ul>
@@ -88,9 +90,9 @@ function SalonPicks({ recs }: { recs: Recommendations }) {
       </div>
       <div className="grid gap-3 p-4 sm:grid-cols-3">
         {salons.map((s) => (
-          <Link key={s.id} href={`/salons/${s.id}`} className="group rounded-xl border border-stone-200 p-4 transition hover:border-rose-300 hover:shadow-sm">
+          <Link key={s.id} href={`/salons/${s.id}`} className="group rounded-xl border border-stone-200 p-4 transition-all hover:border-rose-300 hover:shadow-md hover:-translate-y-0.5">
             <div className="flex items-start justify-between gap-2">
-              <p className="font-medium group-hover:text-rose-700">{s.name}</p>
+              <p className="font-medium group-hover:text-rose-700 transition-colors">{s.name}</p>
               {s.avg_rating != null && (
                 <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-amber-600">
                   <Stars rating={Number(s.avg_rating)} /> {Number(s.avg_rating).toFixed(1)}
@@ -99,7 +101,7 @@ function SalonPicks({ recs }: { recs: Recommendations }) {
             </div>
             <p className="mt-1 text-xs text-stone-500">{[s.area, s.city].filter(Boolean).join(", ")}</p>
             <p className="mt-2 text-xs text-stone-500">From <span className="font-semibold text-stone-700">{s.starting_price != null ? `${Number(s.starting_price).toLocaleString()} ETB` : "–"}</span></p>
-            <span className="btn-secondary mt-3 w-full py-1.5 text-xs">View & book</span>
+            <span className="btn-secondary mt-3 w-full py-1.5 text-xs transition-transform group-hover:scale-105">View & book</span>
           </Link>
         ))}
       </div>
@@ -216,35 +218,39 @@ function AnalysisContent() {
   return (
     <div className="space-y-5">
       {analysis && !editing && (
-        <div className="card flex flex-wrap items-center gap-5 p-5">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-100"><ScanFace className="h-8 w-8 text-rose-600" /></div>
+        <div className="card flex flex-wrap items-center gap-5 p-5 border-2 border-rose-200 bg-gradient-to-br from-rose-50 to-amber-50">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-100 animate-pulse">
+            <ScanFace className="h-8 w-8 text-rose-600" />
+          </div>
           <div className="flex-1">
             <p className="text-xl font-semibold capitalize">
               {analysis.faceShape} face
               {analysis.confidence != null && <span className="ml-2 text-sm font-normal text-stone-500">{Math.round(analysis.confidence * 100)}% confidence</span>}
             </p>
-            <p className="flex flex-wrap items-center gap-2 text-stone-600">
-              <span className="inline-block h-4 w-4 rounded-full border" style={{ background: SKIN_TONE_SWATCH[analysis.skinTone] }} />
-              {SKIN_TONE_LABELS[analysis.skinTone]} skin tone
-              {analysis.skinType && <span className="chip bg-rose-50 text-rose-700">{SKIN_TYPE_LABELS[analysis.skinType]} skin</span>}
-              {analysis.undertone && <span className="chip bg-amber-50 text-amber-700">{UNDERTONE_LABELS[analysis.undertone]} undertone</span>}
-              {analysis.ita != null && <span className="text-xs text-stone-400">(ITA {analysis.ita.toFixed(1)}°)</span>}
+            <div className="mt-2 flex flex-wrap gap-2">
+              <span className="chip bg-white/80 text-stone-700 border border-stone-200">
+                <span className="inline-block h-4 w-4 rounded-full border mr-1" style={{ background: SKIN_TONE_SWATCH[analysis.skinTone] }} />
+                {SKIN_TONE_LABELS[analysis.skinTone]} skin tone
+              </span>
+              {analysis.skinType && <span className="chip bg-rose-50 text-rose-700 border border-rose-200">{SKIN_TYPE_LABELS[analysis.skinType]} skin</span>}
+              {analysis.undertone && <span className="chip bg-amber-50 text-amber-700 border border-amber-200">{UNDERTONE_LABELS[analysis.undertone]} undertone</span>}
+              {analysis.ita != null && <span className="chip bg-stone-100 text-stone-600">ITA {analysis.ita.toFixed(1)}°</span>}
               {analysis.isManual && <span className="chip bg-stone-100 text-stone-600">manually set</span>}
-            </p>
+            </div>
             <p className="mt-1 text-sm text-stone-500">{SHAPE_TIPS[analysis.faceShape]}</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn-secondary" onClick={() => setEditing(true)}>Correct</button>
-            {user && <button type="button" className="btn-secondary" onClick={saveToProfile}><Save className="h-4 w-4" /> Save</button>}
+            <button type="button" className="btn-secondary transition-transform hover:scale-105" onClick={() => setEditing(true)}>Correct</button>
+            {user && <button type="button" className="btn-secondary transition-transform hover:scale-105" onClick={saveToProfile}><Save className="h-4 w-4" /> Save</button>}
             {bestPerCategory.length > 0 && (
-              <Link href={`/try-on?products=${bestPerCategory.join(",")}`} className="btn-primary"><Sparkles className="h-4 w-4" /> Try suggestions on</Link>
+              <Link href={`/try-on?products=${bestPerCategory.join(",")}`} className="btn-primary transition-transform hover:scale-105"><Sparkles className="h-4 w-4" /> Try suggestions on</Link>
             )}
           </div>
         </div>
       )}
 
       {editing && (
-        <div className="card space-y-4 p-5">
+        <div className="card space-y-4 p-5 border-2 border-rose-200">
           <div>
             <h2 className="font-semibold">{analysis ? "Correct your analysis" : "Choose your face shape and skin tone"}</h2>
             <p className="text-sm text-stone-500">
@@ -255,7 +261,7 @@ function AnalysisContent() {
             <legend className="label">Face shape</legend>
             <div className="flex flex-wrap gap-2">
               {FACE_SHAPES.map((s) => (
-                <button type="button" key={s} onClick={() => setManualShape(s)} className={manualShape === s ? "btn-primary capitalize" : "btn-secondary capitalize"} aria-pressed={manualShape === s}>{s}</button>
+                <button type="button" key={s} onClick={() => setManualShape(s)} className={manualShape === s ? "btn-primary capitalize transition-transform hover:scale-105" : "btn-secondary capitalize transition-transform hover:scale-105"} aria-pressed={manualShape === s}>{s}</button>
               ))}
             </div>
             <p className="mt-1 text-xs text-stone-500">{SHAPE_TIPS[manualShape]}</p>
@@ -264,7 +270,7 @@ function AnalysisContent() {
             <legend className="label">Skin tone</legend>
             <div className="flex flex-wrap gap-2">
               {SKIN_TONES.map((t) => (
-                <button type="button" key={t} onClick={() => setManualTone(t)} aria-pressed={manualTone === t} className={manualTone === t ? "btn-primary" : "btn-secondary"}>
+                <button type="button" key={t} onClick={() => setManualTone(t)} aria-pressed={manualTone === t} className={manualTone === t ? "btn-primary transition-transform hover:scale-105" : "btn-secondary transition-transform hover:scale-105"}>
                   <span className="h-4 w-4 rounded-full border border-white" style={{ background: SKIN_TONE_SWATCH[t] }} /> {SKIN_TONE_LABELS[t]}
                 </button>
               ))}
@@ -274,7 +280,7 @@ function AnalysisContent() {
             <legend className="label">Skin type <span className="font-normal text-stone-400">(optional)</span></legend>
             <div className="flex flex-wrap gap-2">
               {SKIN_TYPES.map((t) => (
-                <button type="button" key={t} onClick={() => setManualSkinType(manualSkinType === t ? null : t)} aria-pressed={manualSkinType === t} className={manualSkinType === t ? "btn-primary" : "btn-secondary"}>
+                <button type="button" key={t} onClick={() => setManualSkinType(manualSkinType === t ? null : t)} aria-pressed={manualSkinType === t} className={manualSkinType === t ? "btn-primary transition-transform hover:scale-105" : "btn-secondary transition-transform hover:scale-105"}>
                   {SKIN_TYPE_LABELS[t]}
                 </button>
               ))}
@@ -285,7 +291,7 @@ function AnalysisContent() {
             <legend className="label">Undertone <span className="font-normal text-stone-400">(optional)</span></legend>
             <div className="flex flex-wrap gap-2">
               {UNDERTONES.map((t) => (
-                <button type="button" key={t} onClick={() => setManualUndertone(manualUndertone === t ? null : t)} aria-pressed={manualUndertone === t} className={manualUndertone === t ? "btn-primary" : "btn-secondary"}>
+                <button type="button" key={t} onClick={() => setManualUndertone(manualUndertone === t ? null : t)} aria-pressed={manualUndertone === t} className={manualUndertone === t ? "btn-primary transition-transform hover:scale-105" : "btn-secondary transition-transform hover:scale-105"}>
                   {UNDERTONE_LABELS[t]}
                 </button>
               ))}
@@ -293,7 +299,7 @@ function AnalysisContent() {
             <p className="mt-1 text-xs text-stone-500">Warm = gold/peachy veins & jewellery; Cool = blue/pink veins; Neutral = both.</p>
           </fieldset>
           <div className="flex gap-2">
-            <button type="button" className="btn-primary" onClick={applyManual}>Show recommendations</button>
+            <button type="button" className="btn-primary transition-transform hover:scale-105" onClick={applyManual}>Show recommendations</button>
             {analysis && <button type="button" className="btn-ghost" onClick={() => setEditing(false)}>Cancel</button>}
           </div>
         </div>
