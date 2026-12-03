@@ -36,14 +36,14 @@ function LoginForm() {
     <form onSubmit={submit} className="space-y-4">
       <div>
         <label htmlFor="email" className="label">E-mail</label>
-        <input id="email" type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+        <input id="email" type="email" className="input transition-shadow focus:shadow-sm" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" placeholder="you@example.com" />
       </div>
       <div>
         <label htmlFor="password" className="label">Password</label>
-        <input id="password" type="password" className="input" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
+        <input id="password" type="password" className="input transition-shadow focus:shadow-sm" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" placeholder="Enter your password" />
       </div>
       <Alert>{error}</Alert>
-      <button type="submit" className="btn-primary w-full" disabled={busy}>{busy && <Spinner className="h-4 w-4" />} Log in</button>
+      <button type="submit" className="btn-primary w-full transition-transform hover:scale-[1.02]" disabled={busy}>{busy && <Spinner className="h-4 w-4" />} Log in</button>
       <div className="flex justify-between text-sm">
         <Link href="/forgot-password" className="text-rose-700 hover:underline">Forgot password?</Link>
         <Link href="/register" className="text-rose-700 hover:underline">Create an account</Link>
@@ -55,9 +55,12 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <div className="page max-w-4xl">
-      <div className="fade-up grid overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm sm:grid-cols-[1fr_400px]">
+      <div className="fade-up overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-lg sm:grid sm:grid-cols-[1fr_400px]">
         <div className="p-6 sm:p-8">
-          <h1 className="h1 mb-5">Welcome back</h1>
+          <div className="mb-6">
+            <h1 className="h1 mb-2">Welcome back</h1>
+            <p className="text-stone-600">Sign in to continue your beauty journey</p>
+          </div>
           <Suspense><LoginForm /></Suspense>
         </div>
         <div className="relative hidden sm:block">

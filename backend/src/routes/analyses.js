@@ -4,7 +4,9 @@ const { query } = require('../db');
 const validate = require('../middleware/validate');
 const { requireAuth } = require('../middleware/auth');
 const { asyncHandler, notFound } = require('../utils/errors');
-const { FACE_SHAPES, SKIN_TONES, SKIN_TYPES, UNDERTONES } = require('../utils/constants');
+const {
+  FACE_SHAPES, SKIN_TONES, SKIN_TYPES, UNDERTONES,
+} = require('../utils/constants');
 
 const router = express.Router();
 router.use(requireAuth);

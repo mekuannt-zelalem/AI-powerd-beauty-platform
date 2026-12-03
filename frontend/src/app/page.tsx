@@ -7,12 +7,12 @@ import {
 import { CATEGORIES, CATEGORY_LABELS } from "@/lib/types";
 
 const features = [
-  { icon: Palette, title: "Real-time virtual try-on", text: "Foundation, lipstick, gloss, blush, eyeshadow, mascara and highlighter follow your face live through the camera." },
-  { icon: Glasses, title: "3D glasses & earrings", text: "Frames and earrings anchored to your face as you move your head." },
-  { icon: ScanFace, title: "Face-shape & skin-tone AI", text: "An on-device model classifies five face shapes and estimates your skin tone (ITA)." },
-  { icon: Sparkles, title: "Personal recommendations", text: "Shades, accessories and hairstyle ideas that suit your face and tone." },
-  { icon: CalendarCheck, title: "Local salon booking", text: "Browse salons, portfolios, prices and reviews, then send an appointment request." },
-  { icon: ShieldCheck, title: "Private by design", text: "Camera images never leave your device unless you choose to share them." },
+  { icon: Palette, title: "Real-time virtual try-on", text: "Foundation, lipstick, gloss, blush, eyeshadow, mascara and highlighter follow your face live through the camera.", gradient: "from-rose-500/20 to-amber-500/20" },
+  { icon: Glasses, title: "3D glasses & earrings", text: "Frames and earrings anchored to your face as you move your head.", gradient: "from-sky-500/20 to-indigo-500/20" },
+  { icon: ScanFace, title: "Face-shape & skin-tone AI", text: "An on-device model classifies five face shapes and estimates your skin tone (ITA).", gradient: "from-emerald-500/20 to-teal-500/20" },
+  { icon: Sparkles, title: "Personal recommendations", text: "Shades, accessories and hairstyle ideas that suit your face and tone.", gradient: "from-amber-500/20 to-yellow-500/20" },
+  { icon: CalendarCheck, title: "Local salon booking", text: "Browse salons, portfolios, prices and reviews, then send an appointment request.", gradient: "from-purple-500/20 to-pink-500/20" },
+  { icon: ShieldCheck, title: "Private by design", text: "Camera images never leave your device unless you choose to share them.", gradient: "from-rose-600/20 to-red-500/20" },
 ];
 
 const steps = [
@@ -100,7 +100,7 @@ function HeroArt() {
   return (
     <div className="relative mx-auto w-full max-w-lg">
       {/* glow */}
-      <div className="absolute -inset-6 rounded-[3rem] bg-gradient-to-tr from-rose-400/40 via-fuchsia-300/30 to-amber-300/40 blur-2xl" />
+      <div className="absolute -inset-6 rounded-[3rem] bg-gradient-to-tr from-rose-500/30 via-gold-300/40 to-amber-200/50 blur-2xl" />
       {/* main photo */}
       <div className="relative z-10 rotate-[-3deg] overflow-hidden rounded-[2rem] shadow-2xl ring-1 ring-black/5 transition-transform duration-700 hover:rotate-0">
         <img src="/images/portrait3.jpg" alt="Woman trying on makeup with Beauty AR" className="aspect-[4/5] w-full object-cover" />
@@ -192,12 +192,15 @@ export default function Home() {
         <p className="section-sub">From virtual try-on to salon booking — designed for how people actually choose beauty products.</p>
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {features.map((f, i) => (
-            <div key={f.title} className="card-lift fade-up p-5" style={{ animationDelay: `${i * 0.06}s` }}>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-rose-100 to-amber-100 text-rose-600">
-                <f.icon className="h-5 w-5" />
+            <div key={f.title} className="card-lift fade-up group relative overflow-hidden p-5" style={{ animationDelay: `${i * 0.06}s` }}>
+              <div className={`absolute inset-0 bg-gradient-to-br ${f.gradient} opacity-0 transition-opacity duration-300 group-hover:opacity-100`} />
+              <div className="relative">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-rose-100 to-amber-100 text-rose-600 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
+                  <f.icon className="h-5 w-5" />
+                </div>
+                <h3 className="mt-3 font-semibold transition-colors group-hover:text-rose-700">{f.title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-stone-600">{f.text}</p>
               </div>
-              <h3 className="mt-3 font-semibold">{f.title}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-stone-600">{f.text}</p>
             </div>
           ))}
         </div>
@@ -223,9 +226,11 @@ export default function Home() {
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {gallery.map((g, i) => (
             <div key={g.img} className="fade-up group relative aspect-[4/3] overflow-hidden rounded-2xl shadow-sm" style={{ animationDelay: `${i * 0.06}s` }}>
-              <img src={g.img} alt={g.label} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-              <p className="absolute bottom-3 left-3 text-sm font-medium text-white drop-shadow">{g.label}</p>
+              <img src={g.img} alt={g.label} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-125" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+              <div className="absolute inset-x-0 bottom-0 p-4 transform translate-y-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                <p className="text-sm font-medium text-white drop-shadow">{g.label}</p>
+              </div>
             </div>
           ))}
         </div>
@@ -238,13 +243,14 @@ export default function Home() {
         <p className="section-sub">Every category renders live on your face — with shade, style and intensity controls.</p>
         <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {CATEGORIES.map((c, i) => (
-            <Link key={c} href="/try-on" className="card-lift fade-up group overflow-hidden" style={{ animationDelay: `${i * 0.04}s` }}>
-              <div className={`flex h-24 items-center justify-center bg-gradient-to-br ${CAT_ART[c]} transition-transform duration-500 group-hover:scale-110`}>
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-lg font-bold text-stone-700 shadow">
+            <Link key={c} href="/try-on" className="card-lift fade-up group relative overflow-hidden" style={{ animationDelay: `${i * 0.04}s` }}>
+              <div className={`flex h-24 items-center justify-center bg-gradient-to-br ${CAT_ART[c]} transition-all duration-500 group-hover:scale-110 group-hover:rotate-2`}>
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-lg font-bold text-stone-700 shadow transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
                   {CATEGORY_LABELS[c][0]}
                 </span>
               </div>
-              <p className="px-3 py-2.5 text-center text-sm font-medium">{CATEGORY_LABELS[c]}</p>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+              <p className="relative px-3 py-2.5 text-center text-sm font-medium transition-colors group-hover:text-white">{CATEGORY_LABELS[c]}</p>
             </Link>
           ))}
         </div>
@@ -262,12 +268,12 @@ export default function Home() {
         <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {lookbook.map((l, i) => (
             <div key={l.title} className="fade-up group relative aspect-[3/4] overflow-hidden rounded-2xl shadow-sm" style={{ animationDelay: `${i * 0.05}s` }}>
-              <img src={l.img} alt={l.title} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-3">
-                <p className="chip w-fit bg-white/85 text-[10px] text-stone-700 backdrop-blur">{l.tag}</p>
-                <p className="mt-1 text-sm font-semibold text-white drop-shadow">{l.title}</p>
-                <p className="text-[11px] text-white/80">{l.caption}</p>
+              <img src={l.img} alt={l.title} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-125" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent transition-opacity duration-300 group-hover:from-black/80" />
+              <div className="absolute inset-x-0 bottom-0 p-3 transform transition-transform duration-300 group-hover:translate-y-0">
+                <p className="chip w-fit bg-white/85 text-[10px] text-stone-700 backdrop-blur transition-colors group-hover:bg-white">{l.tag}</p>
+                <p className="mt-1 text-sm font-semibold text-white drop-shadow transition-transform duration-300 group-hover:translate-y-0">{l.title}</p>
+                <p className="text-[11px] text-white/80 transition-opacity duration-300 group-hover:opacity-100">{l.caption}</p>
               </div>
             </div>
           ))}
@@ -278,7 +284,7 @@ export default function Home() {
       <section className="page mt-20">
         <div className="bg-mesh-dark relative overflow-hidden rounded-3xl px-6 py-12 text-white sm:px-12">
           <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-rose-500/20 blur-3xl" />
-          <div className="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-fuchsia-500/20 blur-3xl" />
+          <div className="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-gold-500/20 blur-3xl" />
           <div className="relative grid items-center gap-8 lg:grid-cols-2">
             <div>
               <p className="chip w-fit bg-white/15 text-white backdrop-blur">Salon booking</p>
@@ -309,15 +315,18 @@ export default function Home() {
         <h2 className="section-title mt-3">What people say</h2>
         <div className="mt-10 grid gap-4 md:grid-cols-3">
           {testimonials.map((t, i) => (
-            <figure key={t.name} className="card-lift fade-up flex flex-col p-6" style={{ animationDelay: `${i * 0.07}s` }}>
-              <div className="flex gap-0.5 text-amber-400">
-                {[...Array(5)].map((_, s) => <Star key={s} className="h-4 w-4 fill-current" />)}
+            <figure key={t.name} className="card-lift fade-up group relative flex flex-col overflow-hidden p-6" style={{ animationDelay: `${i * 0.07}s` }}>
+              <div className="absolute -right-4 -top-4 h-16 w-16 rounded-full bg-gradient-to-br from-rose-100 to-amber-100 opacity-50 transition-opacity duration-300 group-hover:opacity-100" />
+              <div className="relative">
+                <div className="flex gap-0.5 text-amber-400">
+                  {[...Array(5)].map((_, s) => <Star key={s} className="h-4 w-4 fill-current transition-transform duration-300 hover:scale-125" />)}
+                </div>
+                <blockquote className="mt-3 flex-1 text-sm leading-relaxed text-stone-700">“{t.quote}”</blockquote>
+                <figcaption className="mt-4">
+                  <p className="text-sm font-semibold transition-colors group-hover:text-rose-700">{t.name}</p>
+                  <p className="text-xs text-stone-500">{t.role}</p>
+                </figcaption>
               </div>
-              <blockquote className="mt-3 flex-1 text-sm leading-relaxed text-stone-700">“{t.quote}”</blockquote>
-              <figcaption className="mt-4">
-                <p className="text-sm font-semibold">{t.name}</p>
-                <p className="text-xs text-stone-500">{t.role}</p>
-              </figcaption>
             </figure>
           ))}
         </div>
@@ -325,14 +334,15 @@ export default function Home() {
 
       {/* CTA */}
       <section className="page mt-20 pb-8">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-rose-600 via-rose-500 to-fuchsia-600 px-6 py-14 text-center text-white shadow-xl shadow-rose-600/30 sm:px-12">
-          <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 20% 30%, #fff 0%, transparent 40%), radial-gradient(circle at 80% 70%, #fff 0%, transparent 40%)" }} />
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-rose-950 via-rose-900 to-[#2A1B14] px-6 py-14 text-center shadow-2xl shadow-rose-950/30 sm:px-12">
+          <div className="absolute inset-0 opacity-30" style={{ backgroundImage: "radial-gradient(circle at 20% 30%, #D2A94E 0%, transparent 40%), radial-gradient(circle at 80% 70%, #C1932B 0%, transparent 40%)" }} />
           <div className="relative">
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">See your best look in 30 seconds</h2>
-            <p className="mx-auto mt-3 max-w-xl text-white/85">Open the camera, pick a shade, and let AI do the rest. No sign-up needed to try.</p>
+            <p className="mb-2 text-xs font-medium uppercase tracking-[0.3em] text-gold-300">Beauty AR</p>
+            <h2 className="font-display text-4xl font-medium tracking-tight text-gold-50 sm:text-5xl">See your best look in 30 seconds</h2>
+            <p className="mx-auto mt-3 max-w-xl text-gold-100/80">Open the camera, pick a shade, and let AI do the rest. No sign-up needed to try.</p>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <Link href="/try-on" className="btn bg-white px-7 py-3 font-semibold text-rose-700 hover:bg-rose-50"><ScanFace className="h-5 w-5" /> Try it now</Link>
-              <Link href="/register" className="btn border border-white/50 px-7 py-3 text-white hover:bg-white/10">Create free account</Link>
+              <Link href="/try-on" className="btn bg-gold-400 px-7 py-3 font-semibold text-rose-950 hover:bg-gold-300"><ScanFace className="h-5 w-5" /> Try it now</Link>
+              <Link href="/register" className="btn border border-gold-300/40 px-7 py-3 text-gold-100 hover:bg-white/10">Create free account</Link>
             </div>
           </div>
         </div>

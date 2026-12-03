@@ -23,14 +23,50 @@ function Overview() {
   const [stats, setStats] = useState<Record<string, number> | null>(null);
   useEffect(() => { api<{ stats: Record<string, number> }>("/admin/stats").then((r) => setStats(r.stats)).catch(() => undefined); }, []);
   if (!stats) return <PageLoader />;
+
+  const statIcons: Record<string, string> = {
+    users: "👥",
+    approved_salons: "🏪",
+    pending_salons: "⏳",
+    products: "💄",
+    looks: "✨",
+    appointments: "📅",
+  };
+
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {Object.entries(stats).map(([k, v]) => (
-        <div key={k} className="card p-4">
-          <p className="text-xs uppercase tracking-wide text-stone-500">{titleCase(k)}</p>
-          <p className="text-2xl font-semibold">{v}</p>
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {Object.entries(stats).map(([k, v]) => (
+          <div key={k} className="card p-4 hover:shadow-lg transition-shadow">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-2xl">{statIcons[k] || "📊"}</span>
+              <p className="text-xs uppercase tracking-wide text-stone-500">{titleCase(k)}</p>
+            </div>
+            <p className="text-2xl font-semibold">{v}</p>
+          </div>
+        ))}
+      </div>
+      <div className="card p-4">
+        <h3 className="font-semibold mb-2">Quick Stats</h3>
+        <div className="grid grid-cols-2 gap-4 text-sm">
+          <div>
+            <p className="text-stone-500">Active Users</p>
+            <p className="text-lg font-semibold">{stats.users || 0}</p>
+          </div>
+          <div>
+            <p className="text-stone-500">Approved Salons</p>
+            <p className="text-lg font-semibold">{stats.approved_salons || 0}</p>
+          </div>
+          <div>
+            <p className="text-stone-500">Total Products</p>
+            <p className="text-lg font-semibold">{stats.products || 0}</p>
+          </div>
+          <div>
+            <p className="text-stone-500">Saved Looks</p>
+            <p className="text-lg font-semibold">{stats.looks || 0}</p>
+          </div>
         </div>
-      ))}
+      </div>
     </div>
   );
 }
@@ -85,7 +121,7 @@ function Products() {
       <div className="mb-3 flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1"><Search className="absolute left-3 top-2.5 h-4 w-4 text-stone-400" /><input className="input pl-9" placeholder="Search products" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search products" /></div>
         <select className="input sm:w-44" value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Category"><option value="">All categories</option>{CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_LABELS[c]}</option>)}</select>
-        <button type="button" className="btn-primary" onClick={() => { setError(null); setEditing({ ...emptyProduct }); }}><Plus className="h-4 w-4" /> Add product</button>
+        <button type="button" className="btn-primary transition-transform hover:scale-105" onClick={() => { setError(null); setEditing({ ...emptyProduct }); }}><Plus className="h-4 w-4" /> Add product</button>
       </div>
       <Alert>{error}</Alert>
       {!items ? <PageLoader /> : (
@@ -94,7 +130,7 @@ function Products() {
             <thead className="bg-stone-50 text-left text-stone-500"><tr><th className="p-2">Shade</th><th>Name</th><th>Category</th><th>Style</th><th>Price</th><th>Status</th><th /></tr></thead>
             <tbody>
               {items.map((p) => (
-                <tr key={p.id} className={clsx("border-t border-stone-100", !p.is_active && "opacity-50")}>
+                <tr key={p.id} className={clsx("border-t border-stone-100 hover:bg-stone-50 transition-colors", !p.is_active && "opacity-50")}>
                   <td className="p-2"><Swatch hex={p.shade_hex} size={22} /></td>
                   <td><span className="font-medium">{p.name}</span><span className="block text-xs text-stone-500">{p.shade_name} · {p.brand}</span></td>
                   <td>{CATEGORY_LABELS[p.category]}</td>
@@ -102,14 +138,14 @@ function Products() {
                   <td>{formatPrice(p.price)}</td>
                   <td>{p.is_active ? <span className="chip bg-emerald-100 text-emerald-700">active</span> : <span className="chip bg-stone-200 text-stone-600">inactive</span>}</td>
                   <td className="whitespace-nowrap text-right">
-                    <button type="button" className="btn-ghost px-2 py-1 text-xs" onClick={() => {
+                    <button type="button" className="btn-ghost px-2 py-1 text-xs transition-transform hover:scale-105" onClick={() => {
                       setError(null);
                       setEditing({
                         id: p.id, name: p.name, category: p.category, brand: p.brand || "", shadeName: p.shade_name || "", shadeHex: p.shade_hex, style: p.style || "",
                         imageUrl: p.image_url || "", price: p.price == null ? "" : String(p.price), description: p.description || "", isActive: p.is_active,
                       });
                     }}>Edit</button>
-                    <button type="button" className="btn-ghost px-2 py-1 text-xs" onClick={() => toggle(p)}>{p.is_active ? "Deactivate" : "Activate"}</button>
+                    <button type="button" className="btn-ghost px-2 py-1 text-xs transition-transform hover:scale-105" onClick={() => toggle(p)}>{p.is_active ? "Deactivate" : "Activate"}</button>
                   </td>
                 </tr>
               ))}
@@ -136,10 +172,10 @@ function Products() {
             <div><label className="label" htmlFor="p-price">Price (ETB)</label><input id="p-price" type="number" min={0} step="0.01" className="input" value={editing.price} onChange={(e) => setEditing({ ...editing, price: e.target.value })} /></div>
             <div>
               <label className="label" htmlFor="p-img">Image</label>
-              <div className="flex gap-2"><input id="p-img" className="input" value={editing.imageUrl} onChange={(e) => setEditing({ ...editing, imageUrl: e.target.value })} placeholder="https://…" /><label className="btn-secondary cursor-pointer">Upload<input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} /></label></div>
+              <div className="flex gap-2"><input id="p-img" className="input" value={editing.imageUrl} onChange={(e) => setEditing({ ...editing, imageUrl: e.target.value })} placeholder="https://…" /><label className="btn-secondary cursor-pointer transition-transform hover:scale-105">Upload<input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} /></label></div>
             </div>
             <div className="sm:col-span-2"><label className="label" htmlFor="p-desc">Description</label><textarea id="p-desc" className="input" rows={2} value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })} /></div>
-            <div className="space-y-2 sm:col-span-2"><Alert>{error}</Alert><button type="submit" className="btn-primary">Save product</button></div>
+            <div className="space-y-2 sm:col-span-2"><Alert>{error}</Alert><button type="submit" className="btn-primary transition-transform hover:scale-105">Save product</button></div>
           </form>
         )}
       </Modal>
@@ -246,14 +282,14 @@ function Salons() {
     <div className="space-y-3">
       <Alert>{error}</Alert>
       {salons.map((s) => (
-        <div key={s.id} className="card flex flex-wrap items-center justify-between gap-3 p-4">
+        <div key={s.id} className="card flex flex-wrap items-center justify-between gap-3 p-4 hover:shadow-lg transition-shadow">
           <div>
-            <p className="font-semibold"><Link href={`/salons/${s.id}`} className="hover:underline">{s.name}</Link> <StatusBadge status={s.status} /></p>
+            <p className="font-semibold"><Link href={`/salons/${s.id}`} className="hover:underline hover:text-rose-700 transition-colors">{s.name}</Link> <StatusBadge status={s.status} /></p>
             <p className="text-sm text-stone-500">{[s.area, s.city].filter(Boolean).join(", ")} · Owner: {s.owner_name} ({s.owner_email}) · {s.service_count} services</p>
           </div>
           <div className="flex gap-2">
-            {s.status !== "approved" && <button type="button" className="btn-primary py-1.5" onClick={() => setStatus(s, "approved")}>Approve</button>}
-            {s.status !== "suspended" && <button type="button" className="btn-secondary py-1.5 text-red-600" onClick={() => setStatus(s, "suspended")}>Suspend</button>}
+            {s.status !== "approved" && <button type="button" className="btn-primary py-1.5 transition-transform hover:scale-105" onClick={() => setStatus(s, "approved")}>Approve</button>}
+            {s.status !== "suspended" && <button type="button" className="btn-secondary py-1.5 text-red-600 transition-transform hover:scale-105" onClick={() => setStatus(s, "suspended")}>Suspend</button>}
           </div>
         </div>
       ))}
@@ -278,7 +314,7 @@ function Users() {
             <thead className="bg-stone-50 text-left text-stone-500"><tr><th className="p-2">Name</th><th>E-mail</th><th>Role</th><th>Status</th><th>Joined</th><th /></tr></thead>
             <tbody>
               {users.map((u) => (
-                <tr key={u.id} className="border-t border-stone-100">
+                <tr key={u.id} className="border-t border-stone-100 hover:bg-stone-50 transition-colors">
                   <td className="p-2 font-medium">{u.name}</td>
                   <td>{u.email}</td>
                   <td>
@@ -288,7 +324,7 @@ function Users() {
                   </td>
                   <td>{u.is_active ? <span className="chip bg-emerald-100 text-emerald-700">active</span> : <span className="chip bg-red-100 text-red-700">suspended</span>}</td>
                   <td>{new Date(u.created_at).toLocaleDateString()}</td>
-                  <td className="text-right"><button type="button" className="btn-ghost px-2 py-1 text-xs" onClick={() => update(u.id, { isActive: !u.is_active })}>{u.is_active ? "Suspend" : "Reactivate"}</button></td>
+                  <td className="text-right"><button type="button" className="btn-ghost px-2 py-1 text-xs transition-transform hover:scale-105" onClick={() => update(u.id, { isActive: !u.is_active })}>{u.is_active ? "Suspend" : "Reactivate"}</button></td>
                 </tr>
               ))}
             </tbody>

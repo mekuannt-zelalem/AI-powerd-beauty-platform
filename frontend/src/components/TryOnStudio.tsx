@@ -18,7 +18,7 @@ import type { AccessoryRenderer } from "@/lib/ar/accessories";
 import { LOOK_PRESETS, matchPreset, pickLook } from "@/lib/ar/lookPresets";
 import { storage } from "@/lib/storage";
 import {
-  CATEGORIES, CATEGORY_LABELS, SKIN_TONE_LABELS, SKIN_TYPE_LABELS, UNDERTONE_LABELS,
+  CATEGORIES, CATEGORY_LABELS, SKIN_TONE_LABELS, SKIN_TONE_SWATCH, SKIN_TYPE_LABELS, UNDERTONE_LABELS,
   type AppliedItem, type AppliedLook, type Category,
   type Collection, type FaceAnalysisResult, type Look, type Product,
 } from "@/lib/types";
@@ -470,30 +470,30 @@ export default function TryOnStudio() {
           {status === "running" && (
             <>
               <div className="absolute left-3 top-3 flex gap-2 text-xs">
-                <span className="chip bg-black/50 text-white">{source === "camera" ? `${fps} FPS` : "Photo"}</span>
-                {quality === "low" && <span className="chip bg-amber-500/90 text-white">Reduced quality</span>}
-                <span className="chip bg-emerald-600/80 text-white"><ShieldCheck className="mr-1 h-3 w-3" /> On-device</span>
+                <span className="chip bg-black/50 text-white backdrop-blur-sm">{source === "camera" ? `${fps} FPS` : "Photo"}</span>
+                {quality === "low" && <span className="chip bg-amber-500/90 text-white backdrop-blur-sm">Reduced quality</span>}
+                <span className="chip bg-emerald-600/80 text-white backdrop-blur-sm"><ShieldCheck className="mr-1 h-3 w-3" /> On-device</span>
               </div>
               {!faceFound && source === "camera" && (
-                <div className="absolute inset-x-0 bottom-20 mx-auto w-fit rounded-full bg-black/60 px-4 py-2 text-sm text-white">
+                <div className="absolute inset-x-0 bottom-20 mx-auto w-fit rounded-full bg-black/60 px-4 py-2 text-sm text-white backdrop-blur-sm animate-pulse">
                   No face detected – face the camera in good, even light
                 </div>
               )}
               {analyzing && (
-                <div className="absolute inset-x-6 bottom-20 rounded-xl bg-black/60 p-3 text-white">
+                <div className="absolute inset-x-6 bottom-20 rounded-xl bg-black/60 p-3 text-white backdrop-blur-sm">
                   <p className="mb-2 text-sm">{analysisHint || "Analyzing… hold still and look at the camera"}</p>
                   <div className="h-2 overflow-hidden rounded-full bg-white/20">
-                    <div className="h-full bg-rose-400 transition-all" style={{ width: `${Math.round(analysisProgress * 100)}%` }} />
+                    <div className="h-full bg-rose-400 transition-all duration-300" style={{ width: `${Math.round(analysisProgress * 100)}%` }} />
                   </div>
                 </div>
               )}
               <div className="absolute inset-x-0 bottom-3 flex flex-wrap justify-center gap-2 px-2">
-                <button type="button" className="btn-secondary bg-white/90" onClick={capture}><Camera className="h-4 w-4" /> Capture</button>
-                <button type="button" className="btn-primary" onClick={startAnalysis} disabled={analyzing}><ScanFace className="h-4 w-4" /> Analyze my face</button>
+                <button type="button" className="btn-secondary bg-white/90 backdrop-blur-sm transition-transform hover:scale-105" onClick={capture}><Camera className="h-4 w-4" /> Capture</button>
+                <button type="button" className="btn-primary transition-transform hover:scale-105" onClick={startAnalysis} disabled={analyzing}><ScanFace className="h-4 w-4" /> Analyze my face</button>
                 {source === "camera" ? (
-                  <button type="button" className="btn-secondary bg-white/90" onClick={() => { stopCamera(); setStatus("idle"); }} aria-label="Stop camera"><CameraOff className="h-4 w-4" /></button>
+                  <button type="button" className="btn-secondary bg-white/90 backdrop-blur-sm transition-transform hover:scale-105" onClick={() => { stopCamera(); setStatus("idle"); }} aria-label="Stop camera"><CameraOff className="h-4 w-4" /></button>
                 ) : (
-                  <button type="button" className="btn-secondary bg-white/90" onClick={() => setStatus("idle")} aria-label="Choose another source"><RotateCcw className="h-4 w-4" /></button>
+                  <button type="button" className="btn-secondary bg-white/90 backdrop-blur-sm transition-transform hover:scale-105" onClick={() => setStatus("idle")} aria-label="Choose another source"><RotateCcw className="h-4 w-4" /></button>
                 )}
               </div>
             </>
@@ -526,7 +526,7 @@ export default function TryOnStudio() {
 
       {/* Controls */}
       <aside className="card flex flex-col gap-4 p-4">
-        <div>
+        <div className="border-b border-stone-100 pb-4">
           <p className="mb-1 flex items-center gap-1.5 text-sm font-medium"><Sparkles className="h-4 w-4 text-rose-600" /> Magic looks</p>
           <p className="mb-2 text-xs text-stone-500">Describe the occasion or pick a mood – we assemble a full look for you.</p>
           <div className="flex gap-2">
@@ -538,32 +538,40 @@ export default function TryOnStudio() {
               onKeyDown={(e) => e.key === "Enter" && applyMagicText()}
               aria-label="Describe the look you want"
             />
-            <button type="button" className="btn-secondary px-3 py-1.5 text-xs" onClick={applyMagicText}>Go</button>
+            <button type="button" className="btn-secondary px-3 py-1.5 text-xs transition-transform hover:scale-105" onClick={applyMagicText}>Go</button>
           </div>
-          {magicMsg && <p className="mt-1.5 text-xs text-stone-500">{magicMsg}</p>}
+          {magicMsg && <p className="mt-1.5 text-xs text-stone-500 transition-opacity">{magicMsg}</p>}
           <div className="mt-2 flex flex-wrap gap-1.5">
             {LOOK_PRESETS.map((p) => (
-              <button key={p.id} type="button" onClick={() => applyPreset(p.id)} title={p.description} className="chip bg-rose-50 text-rose-700 hover:bg-rose-100">
+              <button key={p.id} type="button" onClick={() => applyPreset(p.id)} title={p.description} className="chip bg-rose-50 text-rose-700 transition-all hover:bg-rose-100 hover:scale-105 hover:shadow-sm">
                 {p.name}
               </button>
             ))}
           </div>
         </div>
 
-        <div className="flex gap-1 overflow-x-auto pb-1" role="tablist" aria-label="Product categories">
-          {CATEGORIES.map((c) => (
-            <button
-              key={c}
-              type="button"
-              role="tab"
-              aria-selected={category === c}
-              onClick={() => setCategory(c)}
-              className={clsx("relative shrink-0 rounded-full px-3 py-1.5 text-sm", category === c ? "bg-rose-600 text-white" : "bg-stone-100 text-stone-700 hover:bg-stone-200")}
-            >
-              {CATEGORY_LABELS[c]}
-              {applied[c] && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500" />}
-            </button>
-          ))}
+        <div>
+          <p className="mb-2 text-sm font-medium">Categories</p>
+          <div className="flex gap-1 overflow-x-auto pb-2" role="tablist" aria-label="Product categories">
+            {CATEGORIES.map((c) => (
+              <button
+                key={c}
+                type="button"
+                role="tab"
+                aria-selected={category === c}
+                onClick={() => setCategory(c)}
+                className={clsx(
+                  "relative shrink-0 rounded-full px-3 py-1.5 text-sm transition-all",
+                  category === c
+                    ? "bg-rose-600 text-white shadow-md scale-105"
+                    : "bg-stone-100 text-stone-700 hover:bg-stone-200 hover:scale-105"
+                )}
+              >
+                {CATEGORY_LABELS[c]}
+                {applied[c] && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500 animate-pulse" />}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div>
@@ -577,14 +585,20 @@ export default function TryOnStudio() {
                   type="button"
                   key={p.id}
                   onClick={() => select(p)}
-                  className={clsx("flex items-center gap-3 rounded-xl border px-2.5 py-2 text-left text-sm transition", current?.productId === p.id ? "border-rose-500 bg-rose-50" : "border-stone-200 hover:bg-stone-50")}
+                  className={clsx(
+                    "flex items-center gap-3 rounded-xl border px-2.5 py-2 text-left text-sm transition-all",
+                    current?.productId === p.id
+                      ? "border-rose-500 bg-rose-50 shadow-sm scale-[1.02]"
+                      : "border-stone-200 hover:bg-stone-50 hover:scale-[1.01] hover:shadow-sm"
+                  )}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {p.image_url ? <img src={p.image_url} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" /> : <Swatch hex={p.shade_hex} size={24} />}
+                  {p.image_url ? <img src={p.image_url} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover transition-transform hover:scale-110" /> : <Swatch hex={p.shade_hex} size={24} />}
                   <span className="flex-1">
                     <span className="block font-medium">{p.shade_name || p.name}</span>
                     <span className="block text-xs text-stone-500">{p.name}{p.style ? ` · ${titleCase(p.style)}` : ""}{p.brand ? ` · ${p.brand}` : ""}</span>
                   </span>
+                  {current?.productId === p.id && <span className="text-rose-600 text-xs font-semibold">✓</span>}
                 </button>
               ))}
             </div>
@@ -592,15 +606,19 @@ export default function TryOnStudio() {
         </div>
 
         {current && !["glasses", "earrings"].includes(category) && (
-          <div>
+          <div className="rounded-lg bg-stone-50 p-3">
             <label htmlFor="intensity" className="mb-1 flex justify-between text-sm font-medium">
               <span>Intensity</span><span className="text-stone-500">{Math.round(current.intensity * 100)}%</span>
             </label>
-            <input id="intensity" type="range" min={0.1} max={1} step={0.05} value={current.intensity} onChange={(e) => setIntensity(Number(e.target.value))} className="w-full accent-rose-600" />
+            <input id="intensity" type="range" min={0.1} max={1} step={0.05} value={current.intensity} onChange={(e) => setIntensity(Number(e.target.value))} className="w-full accent-rose-600 cursor-pointer" />
+            <div className="mt-1 flex justify-between text-xs text-stone-400">
+              <span>Subtle</span>
+              <span>Bold</span>
+            </div>
           </div>
         )}
 
-        <div>
+        <div className="rounded-lg bg-gradient-to-br from-amber-50 to-rose-50 p-3">
           <p className="mb-1 text-sm font-medium">Hair colour <span className="text-xs font-normal text-stone-400">(approximate preview)</span></p>
           <div className="flex flex-wrap gap-1.5">
             {HAIR_COLORS.map((c) => (
@@ -611,7 +629,10 @@ export default function TryOnStudio() {
                 aria-label={`Hair colour ${c.name}`}
                 aria-pressed={hair?.hex === c.hex}
                 onClick={() => setHair((prev) => (prev?.hex === c.hex ? null : { hex: c.hex, name: c.name, intensity: prev?.intensity ?? 0.7 }))}
-                className={clsx("h-8 w-8 rounded-full border-2 transition", hair?.hex === c.hex ? "scale-110 border-rose-600" : "border-stone-200 hover:border-stone-400")}
+                className={clsx(
+                  "h-8 w-8 rounded-full border-2 transition-all",
+                  hair?.hex === c.hex ? "scale-125 border-rose-600 shadow-md" : "border-stone-200 hover:border-stone-400 hover:scale-110"
+                )}
                 style={{ background: c.hex }}
               />
             ))}
@@ -625,7 +646,7 @@ export default function TryOnStudio() {
                 id="hair-intensity" type="range" min={0.1} max={1} step={0.05}
                 value={hair.intensity}
                 onChange={(e) => setHair({ ...hair, intensity: Number(e.target.value) })}
-                className="w-full accent-rose-600"
+                className="w-full accent-rose-600 cursor-pointer"
               />
             </div>
           )}
@@ -635,7 +656,7 @@ export default function TryOnStudio() {
           <div className="mb-2 flex items-center justify-between">
             <p className="text-sm font-medium">Current look</p>
             {appliedItems.length > 0 && (
-              <button type="button" className="text-xs text-stone-500 hover:text-red-600" onClick={() => setApplied({})}><Trash2 className="mr-1 inline h-3 w-3" />Clear</button>
+              <button type="button" className="text-xs text-stone-500 hover:text-red-600 transition-colors" onClick={() => setApplied({})}><Trash2 className="mr-1 inline h-3 w-3" />Clear</button>
             )}
           </div>
           {appliedItems.length === 0 ? (
@@ -652,7 +673,7 @@ export default function TryOnStudio() {
           )}
           <button
             type="button"
-            className="btn-primary mt-3 w-full"
+            className="btn-primary mt-3 w-full transition-transform hover:scale-[1.02]"
             disabled={!appliedItems.length}
             onClick={() => {
               if (!user) {
@@ -701,21 +722,25 @@ export default function TryOnStudio() {
 function CompareSlider({ before, after }: { before: string; after: string }) {
   const [pos, setPos] = useState(50);
   return (
-    <div className="relative select-none overflow-hidden rounded-xl">
+    <div className="relative select-none overflow-hidden rounded-xl shadow-lg">
       <img src={after} alt="With makeup" className="block w-full" draggable={false} />
       <div className="absolute inset-0 overflow-hidden" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
         <img src={before} alt="Original" className="block w-full" draggable={false} />
       </div>
-      <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow" style={{ left: `${pos}%`, transform: "translateX(-50%)" }} />
-      <div className="pointer-events-none absolute top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-stone-700 shadow-lg" style={{ left: `${pos}%` }}>
-        <RotateCcw className="h-4 w-4" />
+      <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow-lg" style={{ left: `${pos}%`, transform: "translateX(-50%)" }} />
+      <div className="pointer-events-none absolute top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-stone-700 shadow-xl ring-4 ring-white/50" style={{ left: `${pos}%` }}>
+        <RotateCcw className="h-5 w-5" />
       </div>
       <input
         type="range" min={0} max={100} value={pos} onChange={(e) => setPos(Number(e.target.value))}
-        className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0" aria-label="Compare before and after"
+        className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
+        aria-label="Compare before and after"
       />
-      <span className="pointer-events-none absolute left-2 top-2 chip bg-black/50 text-white">Before</span>
-      <span className="pointer-events-none absolute right-2 top-2 chip bg-black/50 text-white">After</span>
+      <span className="pointer-events-none absolute left-3 top-3 chip bg-black/60 text-white backdrop-blur-sm">Before</span>
+      <span className="pointer-events-none absolute right-3 top-3 chip bg-black/60 text-white backdrop-blur-sm">After</span>
+      <div className="absolute bottom-3 left-1/2 -translate-x-1/2">
+        <p className="text-xs text-white/80 bg-black/40 px-2 py-1 rounded-full backdrop-blur-sm">Drag to compare</p>
+      </div>
     </div>
   );
 }
@@ -738,30 +763,39 @@ function PrivacyNotice({ open, onClose, onAccept }: { open: boolean; onClose: ()
 
 function AnalysisCard({ analysis, onConfirm }: { analysis: FaceAnalysisResult; onConfirm: (s: FaceAnalysisResult["faceShape"]) => void }) {
   return (
-    <div className="card mt-4 p-4">
+    <div className="card mt-4 p-4 border-2 border-rose-200 bg-gradient-to-br from-rose-50 to-amber-50">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="text-sm text-stone-500">Your analysis</p>
-          <p className="text-lg font-semibold capitalize">
-            {analysis.faceShape} face
-            {analysis.confidence != null && <span className="ml-2 text-sm font-normal text-stone-500">{Math.round(analysis.confidence * 100)}% confidence</span>}
-            <span className="mx-2 text-stone-300">·</span>
-            {SKIN_TONE_LABELS[analysis.skinTone]} skin tone
-            {analysis.skinType && <span className="ml-2 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-normal text-rose-700">{SKIN_TYPE_LABELS[analysis.skinType]} skin</span>}
-            {analysis.undertone && <span className="ml-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-normal text-amber-700">{UNDERTONE_LABELS[analysis.undertone]} undertone</span>}
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-rose-100 animate-pulse">
+            <ScanFace className="h-6 w-6 text-rose-600" />
+          </div>
+          <div>
+            <p className="text-sm text-stone-500">Your analysis</p>
+            <p className="text-lg font-semibold capitalize">
+              {analysis.faceShape} face
+              {analysis.confidence != null && <span className="ml-2 text-sm font-normal text-stone-500">{Math.round(analysis.confidence * 100)}% confidence</span>}
+            </p>
+          </div>
         </div>
         <div className="flex gap-2">
-          <Link href="/analysis" className="btn-primary"><Sparkles className="h-4 w-4" /> See recommendations</Link>
-          <Link href="/analysis?manual=1" className="btn-secondary">Correct</Link>
+          <Link href="/analysis" className="btn-primary transition-transform hover:scale-105"><Sparkles className="h-4 w-4" /> See recommendations</Link>
+          <Link href="/analysis?manual=1" className="btn-secondary transition-transform hover:scale-105">Correct</Link>
         </div>
       </div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <span className="chip bg-white/80 text-stone-700 border border-stone-200">
+          <span className="inline-block h-4 w-4 rounded-full border mr-1" style={{ background: SKIN_TONE_SWATCH[analysis.skinTone] }} />
+          {SKIN_TONE_LABELS[analysis.skinTone]} skin tone
+        </span>
+        {analysis.skinType && <span className="chip bg-rose-50 text-rose-700 border border-rose-200">{SKIN_TYPE_LABELS[analysis.skinType]} skin</span>}
+        {analysis.undertone && <span className="chip bg-amber-50 text-amber-700 border border-amber-200">{UNDERTONE_LABELS[analysis.undertone]} undertone</span>}
+      </div>
       {analysis.needsConfirmation && analysis.top2 && (
-        <div className="mt-3 rounded-lg bg-amber-50 p-3 text-sm">
-          <p className="mb-2">We are not fully sure. Which describes your face better?</p>
+        <div className="mt-3 rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm">
+          <p className="mb-2 font-medium">We are not fully sure. Which describes your face better?</p>
           <div className="flex gap-2">
             {analysis.top2.map((t) => (
-              <button key={t.shape} type="button" className="btn-secondary capitalize" onClick={() => onConfirm(t.shape)}>
+              <button key={t.shape} type="button" className="btn-secondary capitalize transition-transform hover:scale-105" onClick={() => onConfirm(t.shape)}>
                 {t.shape} ({Math.round(t.prob * 100)}%)
               </button>
             ))}
@@ -789,6 +823,10 @@ function SaveLookModal({ open, onClose, items, analysis, snapshot }: {
     if (!open) return;
     setSaved(null);
     setError(null);
+    setName("");
+    setCollectionId("");
+    setNewCollection("");
+    setAttachSnapshot(false);
     api<{ collections: Collection[] }>("/collections").then((r) => setCollections(r.collections)).catch(() => undefined);
   }, [open]);
 
@@ -828,8 +866,8 @@ function SaveLookModal({ open, onClose, items, analysis, snapshot }: {
         <div className="space-y-3">
           <Alert kind="success">“{saved.name}” was saved to your looks.</Alert>
           <div className="flex gap-2">
-            <Link href="/looks" className="btn-primary">Go to my looks</Link>
-            <button type="button" className="btn-secondary" onClick={onClose}>Keep trying on</button>
+            <Link href="/looks" className="btn-primary transition-transform hover:scale-105">Go to my looks</Link>
+            <button type="button" className="btn-secondary transition-transform hover:scale-105" onClick={onClose}>Keep trying on</button>
           </div>
         </div>
       ) : (
@@ -850,14 +888,21 @@ function SaveLookModal({ open, onClose, items, analysis, snapshot }: {
             )}
           </div>
           {snapshot && (
-            <label className="flex items-start gap-2 text-sm">
+            <label className="flex items-start gap-2 text-sm rounded-lg bg-stone-50 p-2">
               <input type="checkbox" className="mt-1 accent-rose-600" checked={attachSnapshot} onChange={(e) => setAttachSnapshot(e.target.checked)} />
               <span>Attach my snapshot image to this look. <span className="text-stone-500">This uploads the photo to the server.</span></span>
             </label>
           )}
+          {analysis && (
+            <div className="rounded-lg bg-gradient-to-br from-rose-50 to-amber-50 p-3 text-xs text-stone-600 border border-rose-200">
+              <p className="font-medium mb-1">Analysis context</p>
+              <p>Face shape: <span className="capitalize font-semibold">{analysis.faceShape}</span> · Skin tone: {SKIN_TONE_LABELS[analysis.skinTone]}</p>
+              <p className="text-stone-400 mt-1">Labels only – no images or camera data are stored.</p>
+            </div>
+          )}
           <p className="text-xs text-stone-500">Saved: {items.length} product(s) with shade and intensity{analysis ? ", plus your face-shape and skin-tone labels" : ""}. No camera images unless attached above.</p>
           <Alert>{error}</Alert>
-          <button type="submit" className="btn-primary w-full" disabled={saving}>{saving ? <Spinner className="h-4 w-4" /> : <Save className="h-4 w-4" />} Save</button>
+          <button type="submit" className="btn-primary w-full transition-transform hover:scale-[1.02]" disabled={saving}>{saving ? <Spinner className="h-4 w-4" /> : <Save className="h-4 w-4" />} Save</button>
         </form>
       )}
     </Modal>

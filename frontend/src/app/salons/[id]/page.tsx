@@ -94,7 +94,7 @@ export default function SalonProfilePage() {
             {services.length === 0 ? <p className="text-sm text-stone-500">No services listed yet.</p> : (
               <ul className="divide-y divide-stone-100">
                 {services.map((s) => (
-                  <li key={s.id} className="flex items-center justify-between py-2.5">
+                  <li key={s.id} className="flex items-center justify-between py-2.5 hover:bg-stone-50 px-2 rounded-lg transition-colors">
                     <div>
                       <p className="font-medium">{s.name}</p>
                       <p className="text-xs text-stone-500">{titleCase(s.type)} · {s.duration_min} min{s.description ? ` · ${s.description}` : ""}</p>
@@ -110,7 +110,7 @@ export default function SalonProfilePage() {
               <h2 className="mb-3 text-lg font-semibold">Meet the team</h2>
               <ul className="grid gap-3 sm:grid-cols-2">
                 {salon.staff!.filter((s) => s.is_active).map((s) => (
-                  <li key={s.id} className="flex items-start gap-3 rounded-xl border border-stone-200 p-3">
+                  <li key={s.id} className="flex items-start gap-3 rounded-xl border border-stone-200 p-3 hover:shadow-sm transition-shadow">
                     {s.photo_url ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={s.photo_url} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />
@@ -132,8 +132,8 @@ export default function SalonProfilePage() {
             {(salon.portfolio || []).length === 0 ? <p className="text-sm text-stone-500">No portfolio photos yet.</p> : (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {salon.portfolio!.map((img) => (
-                  <figure key={img.id}>
-                    <SalonImage url={img.url} seed={`${img.id}${img.caption}`} label={img.caption || ""} className="aspect-square w-full rounded-xl" />
+                  <figure key={img.id} className="group">
+                    <SalonImage url={img.url} seed={`${img.id}${img.caption}`} label={img.caption || ""} className="aspect-square w-full rounded-xl transition-transform group-hover:scale-105" />
                     {img.caption && <figcaption className="mt-1 text-xs text-stone-500">{img.caption}</figcaption>}
                   </figure>
                 ))}
@@ -146,12 +146,12 @@ export default function SalonProfilePage() {
           </section>
         </div>
 
-        <aside className="card h-fit p-5">
+        <aside className="card h-fit p-5 sticky top-20">
           <h2 className="mb-3 text-lg font-semibold">Request an appointment</h2>
           {!user ? (
             <div className="space-y-2 text-sm">
               <p className="text-stone-600">Log in to send an appointment request.</p>
-              <Link href={`/login?next=/salons/${id}`} className="btn-primary w-full">Log in</Link>
+              <Link href={`/login?next=/salons/${id}`} className="btn-primary w-full transition-transform hover:scale-105">Log in</Link>
             </div>
           ) : user.role !== "user" ? (
             <p className="text-sm text-stone-500">Appointment requests are sent from customer accounts.</p>
@@ -183,7 +183,7 @@ export default function SalonProfilePage() {
               <Alert>{formError}</Alert>
               <Alert kind="success">{success}</Alert>
               {success && <Link href="/appointments" className="block text-center text-sm text-rose-700 underline">View my appointments</Link>}
-              <button type="submit" className="btn-primary w-full" disabled={busy}>{busy && <Spinner className="h-4 w-4" />} Send request</button>
+              <button type="submit" className="btn-primary w-full transition-transform hover:scale-105" disabled={busy}>{busy && <Spinner className="h-4 w-4" />} Send request</button>
             </form>
           )}
         </aside>
@@ -198,6 +198,7 @@ function Reviews({ salon, user, onChanged }: { salon: Salon; user: User | null; 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [hoverRating, setHoverRating] = useState(0);
 
   const reviews = salon.reviews || [];
   const mine = reviews.find((r) => r.is_mine);
@@ -264,16 +265,28 @@ function Reviews({ salon, user, onChanged }: { salon: Salon; user: User | null; 
           <p className="text-sm font-medium">{mine ? "Update your review" : "Write a review"}</p>
           <div className="flex gap-1" role="radiogroup" aria-label="Rating">
             {[1, 2, 3, 4, 5].map((n) => (
-              <button key={n} type="button" onClick={() => setRating(n)} aria-label={`${n} star${n > 1 ? "s" : ""}`} aria-pressed={rating === n}>
-                <Star className={clsx("h-6 w-6", n <= rating ? "text-amber-400" : "text-stone-300")} fill="currentColor" />
+              <button
+                key={n}
+                type="button"
+                onClick={() => setRating(n)}
+                onMouseEnter={() => setHoverRating(n)}
+                onMouseLeave={() => setHoverRating(0)}
+                aria-label={`${n} star${n > 1 ? "s" : ""}`}
+                aria-pressed={rating === n}
+                className="transition-transform hover:scale-125"
+              >
+                <Star
+                  className={clsx("h-6 w-6", n <= (hoverRating || rating) ? "text-amber-400" : "text-stone-300")}
+                  fill="currentColor"
+                />
               </button>
             ))}
           </div>
           <textarea className="input" rows={2} maxLength={1000} placeholder="How was your experience? (optional)" value={comment} onChange={(e) => setComment(e.target.value)} />
           <div className="flex items-center gap-2">
-            <button type="submit" className="btn-primary" disabled={busy}>{busy && <Spinner className="h-4 w-4" />} {mine ? "Update review" : "Post review"}</button>
+            <button type="submit" className="btn-primary transition-transform hover:scale-105" disabled={busy}>{busy && <Spinner className="h-4 w-4" />} {mine ? "Update review" : "Post review"}</button>
             {mine && (
-              <button type="button" className="btn-secondary" onClick={remove} disabled={busy}><Trash2 className="h-4 w-4" /> Delete</button>
+              <button type="button" className="btn-secondary transition-transform hover:scale-105" onClick={remove} disabled={busy}><Trash2 className="h-4 w-4" /> Delete</button>
             )}
           </div>
         </form>

@@ -1,7 +1,9 @@
 const bcrypt = require('bcryptjs');
 const { pool } = require('./index');
 const { migrate } = require('./migrate');
-const { products, rules, salons, reviews, CATEGORY_IMAGE } = require('./seedData');
+const {
+  products, rules, salons, reviews, CATEGORY_IMAGE,
+} = require('./seedData');
 
 const DEMO_PASSWORD = 'Password123!';
 

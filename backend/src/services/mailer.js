@@ -20,10 +20,14 @@ function getTransporter() {
  * Send a transactional e-mail. Returns true when an SMTP server accepted it,
  * false when no provider is configured (caller should fall back to dev behaviour).
  */
-async function sendMail({ to, subject, text, html }) {
+async function sendMail({
+  to, subject, text, html,
+}) {
   const tx = getTransporter();
   if (!tx) return false;
-  await tx.sendMail({ from: config.mailFrom, to, subject, text, html });
+  await tx.sendMail({
+    from: config.mailFrom, to, subject, text, html,
+  });
   return true;
 }
 
