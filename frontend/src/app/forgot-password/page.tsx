@@ -27,7 +27,7 @@ export default function ForgotPasswordPage() {
     <div className="page max-w-md">
       <div className="mb-6 text-center">
         <h1 className="h1 mb-2">Reset your password</h1>
-        <p className="text-stone-600">Enter your email address and we'll send you a reset link</p>
+       <p>Don&apos;t worry, you can reset your password.</p>
       </div>
       <form onSubmit={submit} className="card space-y-4 p-6">
         <div>

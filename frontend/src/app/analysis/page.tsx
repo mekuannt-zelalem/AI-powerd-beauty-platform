@@ -37,7 +37,7 @@ function RecList({ title, icon: Icon, items }: { title: string; icon: typeof Pal
       </h3>
       {items.length === 0 ? <p className="text-sm text-stone-500">No suggestions yet.</p> : (
         <ul className="space-y-3">
-          {items.map((r, index) => (
+          {items.map((r)  => (
             <li key={r.ruleId} className="flex items-start gap-3 group">
               {r.product ? <Swatch hex={r.product.shadeHex} size={30} /> : <span className="mt-1 h-7 w-7 shrink-0 rounded-full bg-stone-100" />}
               <div className="flex-1">
