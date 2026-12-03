@@ -326,8 +326,12 @@ const staffSchema = z.object({
   isActive: z.boolean().optional(),
 });
 const staffCols = {
-  name: 'name', title: 'title', bio: 'bio', photoUrl: 'photo_url',
-  specialties: 'specialties', isActive: 'is_active',
+  name: 'name',
+  title: 'title',
+  bio: 'bio',
+  photoUrl: 'photo_url',
+  specialties: 'specialties',
+  isActive: 'is_active',
 };
 
 router.post(

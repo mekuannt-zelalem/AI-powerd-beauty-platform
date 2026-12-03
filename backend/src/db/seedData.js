@@ -268,4 +268,6 @@ const reviews = [
   [2, 'user@beautyar.et', 5, 'Best nail art in Dilla, hands down.'],
 ];
 
-module.exports = { products, rules, salons, reviews, CATEGORY_IMAGE };
+module.exports = {
+  products, rules, salons, reviews, CATEGORY_IMAGE,
+};
